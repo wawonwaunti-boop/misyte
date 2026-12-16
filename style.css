@@ -169,10 +169,10 @@ body {
   .mini-chara {
     width: 65px;
     bottom: 10px;
-    right: 10px;
+    left: 10px;
   }
 
   .chara-card.reverse .mini-chara {
-    left: 10px;
+    right: 10px;
   }
 }
