@@ -119,8 +119,8 @@ body {
 /* ミニキャラの配置とアニメーション適用 */
 .mini-chara {
   position: absolute;
-  bottom: 15px;
-  right: 20px;
+  bottom: ｰ15px;
+  right: ｰ20px;
   width: 400px;
   height: auto;
   pointer-events: none;
