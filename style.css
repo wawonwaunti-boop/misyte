@@ -7,7 +7,7 @@
 
 body {
   font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-  background-color: #f4f6f9;
+  background-color: #f0ffff;
   color: #333;
   line-height: 1.7;
 }
@@ -16,7 +16,7 @@ body {
 .site-header {
   text-align: center;
   padding: 50px 20px;
-  background-color: #222;
+  background-color: #ffb6c1;
   color: #fff;
 }
 
@@ -44,7 +44,7 @@ body {
   display: flex;
   align-items: center;
   gap: 40px;
-  background: #fff;
+  background: #f09393;
   padding: 40px;
   border-radius: 12px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
@@ -73,7 +73,7 @@ body {
 
 .chara-catch {
   display: inline-block;
-  color: #3a7bd5;
+  color: #94cc73;
   font-weight: bold;
   font-size: 0.95rem;
   margin-bottom: 8px;
@@ -81,7 +81,7 @@ body {
 
 .chara-name {
   font-size: 1.8rem;
-  border-bottom: 2px solid #3a7bd5;
+  border-bottom: 2px solid #ffffff;
   padding-bottom: 8px;
   margin-bottom: 20px;
 }
@@ -89,7 +89,7 @@ body {
 .chara-name span {
   display: block;
   font-size: 0.85rem;
-  color: #888;
+  color: #ffffff;
   font-weight: normal;
   letter-spacing: 0.1em;
 }
@@ -99,7 +99,7 @@ body {
   display: grid;
   grid-template-columns: 100px 1fr;
   gap: 8px 15px;
-  background: #f8f9fa;
+  background: #fff0f5;
   padding: 15px 20px;
   border-radius: 8px;
   margin-bottom: 20px;
@@ -108,12 +108,12 @@ body {
 
 .chara-profile dt {
   font-weight: bold;
-  color: #555;
+  color: #ffffff;
 }
 
 .chara-desc {
   font-size: 0.95rem;
-  color: #444;
+  color: #b6b6b6;
 }
 
 /* ミニキャラの配置（通常カード＝左の立ち絵の横） */
