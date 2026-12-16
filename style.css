@@ -121,7 +121,7 @@ body {
   position: absolute;
   bottom: 15px;
   right: 20px;
-  width: 90px;
+  width: 200px;
   height: auto;
   pointer-events: none;
   animation: bounce 1.8s ease-in-out infinite;
