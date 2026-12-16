@@ -116,21 +116,21 @@ body {
   color: #444;
 }
 
-/* ミニキャラの配置とアニメーション適用 */
+/* ミニキャラの配置（通常カード＝左の立ち絵の横） */
 .mini-chara {
   position: absolute;
   bottom: 15px;
-  right: 20px;
-  width: 150px;
+  left: 20px;         /* ← right ではなく left に変更 */
+  width: 200px;
   height: auto;
   pointer-events: none;
   animation: bounce 1.8s ease-in-out infinite;
 }
 
-/* 左右反転カード（.reverse）のときは左下に配置 */
+/* 左右反転カード（.reverse）のときは右の立ち絵の横 */
 .chara-card.reverse .mini-chara {
-  right: auto;
-  left: 20px;
+  left: auto;
+  right: 20px;        /* ← left ではなく right に変更 */
 }
 
 /* 跳ねる動きの定義 */
