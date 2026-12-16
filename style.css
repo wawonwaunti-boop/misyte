@@ -166,13 +166,12 @@ body {
     gap: 20px;
   }
 
-  .mini-chara {
-    width: 65px;
-    bottom: 10px;
-    left: 10px;
-  }
-
+  /* スマホのときだけ「浮かせる配置」を解除して紹介文の下に並べる */
+  .mini-chara,
   .chara-card.reverse .mini-chara {
-    right: 10px;
+    position: static;       /* 浮かせるのを解除 */
+    width: 140px;           /* スマホでの見やすい大きさ（好みで調整OK） */
+    margin: 10px 0 0 auto;  /* 右寄せにして紹介文の下に配置（中央寄せなら auto auto） */
+    display: block;
   }
 }
