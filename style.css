@@ -6,11 +6,22 @@
 }
 
 body {
+  position: relative;
   font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-  background-color: #f4f6f9;
+  background-color: #eef2f7;
   color: #333;
   line-height: 1.7;
   overflow-x: hidden;
+}
+
+/* ★ぐにゃっと動く背景グリッド用Canvas */
+#bgGridCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none; /* クリックやスクロールの邪魔をしない */
 }
 
 /* ヘッダー */
@@ -99,7 +110,9 @@ body {
   display: flex;
   align-items: center;
   gap: 40px;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.88); /* 後ろでぐにゃっと動くグリッドがうっすら透ける透過度 */
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   padding: 40px;
   border-radius: 12px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
@@ -108,11 +121,11 @@ body {
   transition: background-color 0.4s ease, color 0.4s ease, box-shadow 0.3s ease, transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ★秘密があるカードはPC・スマホともにタップ/クリックを確実に認識させる */
+/* 秘密があるカードはPC・スマホともにタップ/クリックを確実に認識させる */
 .chara-card.secret-target {
   cursor: pointer;
-  touch-action: manipulation; /* ダブルタップ拡大を防ぎタップ反応を高速化 */
-  -webkit-tap-highlight-color: rgba(58, 123, 213, 0.15); /* スマホでタップしたときに一瞬反応色を出す */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(58, 123, 213, 0.15);
 }
 
 .chara-card.secret-target:hover {
@@ -346,7 +359,7 @@ body {
 .modal-input {
   width: 100%;
   padding: 12px 15px;
-  font-size: 16px; /* ★16px以上にすることでiPhoneで入力時に画面が勝手にズームされるのを防止 */
+  font-size: 16px;
   border-radius: 8px;
   border: 1px solid #444;
   background: #121217;

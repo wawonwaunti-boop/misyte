@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
   fadeElements.forEach(el => observer.observe(el));
 
   // ==============================
-  // 3. パスワード認証＆ページめくり演出処理
+  // 3. パスワード認証＆ページめくり演出処理（スマホタップ完全対応）
   // ==============================
   const modal = document.getElementById('passwordModal');
   const closeBtn = document.getElementById('modalCloseBtn');
@@ -121,7 +121,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let activeCard = null;
 
-  // 各カードの元のデータ（表の姿）を保存
+  function handleCardActivate(card) {
+    if (card.dataset.isFlipping === 'true') return;
+
+    if (card.dataset.unlocked === 'true') {
+      const isCurrentlyTrue = card.classList.contains('is-unlocked');
+      flipCardToMode(card, !isCurrentlyTrue);
+      return;
+    }
+
+    activeCard = card;
+    input.value = '';
+    errorMsg.textContent = '';
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => input.focus(), 100);
+  }
+
   secretCards.forEach(card => {
     const imgEl = card.querySelector('.js-chara-img');
     const miniEl = card.querySelector('.js-mini-img');
@@ -135,43 +151,51 @@ document.addEventListener('DOMContentLoaded', () => {
     card.dataset.normalCatch = catchEl ? catchEl.textContent : '';
     card.dataset.normalName = nameEl ? nameEl.textContent : '';
     card.dataset.normalSubname = subnameEl ? subnameEl.textContent : '';
-    card.dataset.normalDesc = descEl ? descEl.textContent : '';
+    card.dataset.normalDesc = descEl ? descEl.innerHTML : '';
 
-    // カードがクリックされたときの動作
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let handledByTouch = false;
+
+    card.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    card.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length === 1) {
+        const dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
+        const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+        if (dx < 10 && dy < 10) {
+          handledByTouch = true;
+          handleCardActivate(card);
+        }
+      }
+    });
+
     card.addEventListener('click', () => {
-      if (window.getSelection().toString().length > 0) return;
-      if (card.dataset.isFlipping === 'true') return; // めくり中は重複クリック防止
-
-      // すでに解除済みのキャラなら、ページをめくって表と真を切り替える
-      if (card.dataset.unlocked === 'true') {
-        const isCurrentlyTrue = card.classList.contains('is-unlocked');
-        flipCardToMode(card, !isCurrentlyTrue);
+      if (handledByTouch) {
+        handledByTouch = false;
         return;
       }
+      const selection = window.getSelection();
+      if (selection && selection.toString().length > 0) return;
 
-      // 未解除ならパスワードモーダルを開く
-      activeCard = card;
-      input.value = '';
-      errorMsg.textContent = '';
-      modal.classList.add('is-open');
-      modal.setAttribute('aria-hidden', 'false');
-      setTimeout(() => input.focus(), 50);
+      handleCardActivate(card);
     });
   });
 
-  // ★ページがめくられる演出付きで中身を切り替える関数
   function flipCardToMode(card, showTrueForm) {
     if (card.dataset.isFlipping === 'true') return;
     card.dataset.isFlipping = 'true';
 
-    // 1. まず90度回転してページを閉じる（0.35秒）
     card.classList.add('is-flipping-out');
 
     setTimeout(() => {
-      // 2. 真横（見えない瞬間）に中身を表⇔真へ書き換える
       applyCardData(card, showTrueForm);
 
-      // 3. 反対側（-90度）へ瞬時にセットし、次のフレームで0度へ開く
       card.classList.remove('is-flipping-out');
       card.classList.add('is-flipping-in-ready');
 
@@ -181,14 +205,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       });
 
-      // アニメーション完了後にロック解除
       setTimeout(() => {
         card.dataset.isFlipping = 'false';
       }, 450);
     }, 350);
   }
 
-  // カード内の画像とテキストを実際に書き換える処理
   function applyCardData(card, showTrueForm) {
     const imgEl = card.querySelector('.js-chara-img');
     const miniEl = card.querySelector('.js-mini-img');
@@ -210,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (descEl && card.dataset.trueDesc) descEl.textContent = card.dataset.trueDesc;
       if (normalProfile) normalProfile.hidden = true;
       if (trueProfile) trueProfile.hidden = false;
-      if (badge) badge.textContent = '🔓 TRUE FORM（クリックで戻す）';
+      if (badge) badge.textContent = '🔓 TRUE FORM（タップで戻す）';
     } else {
       card.classList.remove('is-unlocked');
       if (imgEl) imgEl.src = card.dataset.normalImage;
@@ -218,10 +240,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (catchEl) catchEl.textContent = card.dataset.normalCatch;
       if (nameEl) nameEl.textContent = card.dataset.normalName;
       if (subnameEl) subnameEl.textContent = card.dataset.normalSubname;
-      if (descEl) descEl.textContent = card.dataset.normalDesc;
+      if (descEl) descEl.innerHTML = card.dataset.normalDesc;
       if (normalProfile) normalProfile.hidden = false;
       if (trueProfile) trueProfile.hidden = true;
-      if (badge) badge.textContent = '🔓 UNLOCKED（クリックで真の姿へ）';
+      if (badge) badge.textContent = '🔓 UNLOCKED（タップで真の姿へ）';
     }
   }
 
@@ -237,7 +259,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target === modal) closeModal();
   });
 
-  // 送信（パスワード判定）
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!activeCard) return;
@@ -249,7 +270,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (entered === correctPassword) {
       targetCard.dataset.unlocked = 'true';
       closeModal();
-      // モーダルが閉じるのと同時にページをめくって真の姿を開示する
       flipCardToMode(targetCard, true);
     } else {
       errorMsg.textContent = 'パスワードが違います。';
@@ -257,4 +277,124 @@ document.addEventListener('DOMContentLoaded', () => {
       input.focus();
     }
   });
+
+  // ==============================
+  // 4. カーソル周辺がぐにゃっと歪む弾性グリッド背景
+  // ==============================
+  const canvas = document.getElementById('bgGridCanvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    let cols = 0;
+    let rows = 0;
+    let points = [];
+
+    const spacing = 42;
+    const radius = 200;
+    const strength = 38;
+    const spring = 0.08;
+    const friction = 0.82;
+
+    const pointer = { x: -9999, y: -9999 };
+
+    function initGrid() {
+      const dpr = window.devicePixelRatio || 1;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      cols = Math.ceil(width / spacing) + 4;
+      rows = Math.ceil(height / spacing) + 4;
+      points = [];
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const baseX = (c - 1) * spacing;
+          const baseY = (r - 1) * spacing;
+          points.push({
+            baseX,
+            baseY,
+            x: baseX,
+            y: baseY,
+            vx: 0,
+            vy: 0
+          });
+        }
+      }
+    }
+    window.addEventListener('mousemove', (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    }, { passive: true });
+    window.addEventListener('mouseleave', () => {
+      pointer.x = -9999;
+      pointer.y = -9999;
+    });
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        pointer.x = e.touches[0].clientX;
+        pointer.y = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    window.addEventListener('touchend', () => {
+      pointer.x = -9999;
+      pointer.y = -9999;
+    });
+    function animateGrid() {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const dx = p.baseX - pointer.x;
+        const dy = p.baseY - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        let targetX = p.baseX;
+        let targetY = p.baseY;
+        if (dist < radius && dist > 0) {
+          const wave = Math.sin((1 - dist / radius) * Math.PI);
+          const angle = Math.atan2(dy, dx);
+          targetX += Math.cos(angle) * wave * strength;
+          targetY += Math.sin(angle) * wave * strength;
+        }
+        p.vx += (targetX - p.x) * spring;
+        p.vy += (targetY - p.y) * spring;
+        p.vx *= friction;
+        p.vy *= friction;
+        p.x += p.vx;
+        p.y += p.vy;
+      }
+      ctx.strokeStyle = 'rgba(58, 123, 213, 0.16)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let r = 0; r < rows; r++) {
+        const startIdx = r * cols;
+        ctx.moveTo(points[startIdx].x, points[startIdx].y);
+        for (let c = 1; c < cols - 1; c++) {
+          const curr = points[startIdx + c];
+          const next = points[startIdx + c + 1];
+          const midX = (curr.x + next.x) / 2;
+          const midY = (curr.y + next.y) / 2;
+          ctx.quadraticCurveTo(curr.x, curr.y, midX, midY);
+        }
+      }
+      for (let c = 0; c < cols; c++) {
+        ctx.moveTo(points[c].x, points[c].y);
+        for (let r = 1; r < rows - 1; r++) {
+          const curr = points[r * cols + c];
+          const next = points[(r + 1) * cols + c];
+          const midX = (curr.x + next.x) / 2;
+          const midY = (curr.y + next.y) / 2;
+          ctx.quadraticCurveTo(curr.x, curr.y, midX, midY);
+        }
+      }
+      ctx.stroke();
+      requestAnimationFrame(animateGrid);
+    }
+    initGrid();
+    animateGrid();
+    window.addEventListener('resize', initGrid);
+  }
 });
+
