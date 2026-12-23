@@ -1,116 +1,90 @@
 document.addEventListener('DOMContentLoaded', () => {
   // ==============================
-  // 1. 無限ループ＆指なぞりスクロール対応スライドショー
+  // 1. 無限ループ＆指なぞりスライドショー
   // ==============================
   const track = document.getElementById('sliderTrack');
-  const originalSlides = Array.from(track.children);
+  if (track && track.children.length > 0) {
+    const originalSlides = Array.from(track.children);
 
-  const fragmentBefore = document.createDocumentFragment();
-  originalSlides.forEach(slide => {
-    fragmentBefore.appendChild(slide.cloneNode(true));
-  });
-  track.insertBefore(fragmentBefore, track.firstChild);
+    const fragmentBefore = document.createDocumentFragment();
+    originalSlides.forEach(slide => fragmentBefore.appendChild(slide.cloneNode(true)));
+    track.insertBefore(fragmentBefore, track.firstChild);
 
-  for (let i = 0; i < 2; i++) {
-    originalSlides.forEach(slide => {
-      track.appendChild(slide.cloneNode(true));
+    for (let i = 0; i < 2; i++) {
+      originalSlides.forEach(slide => track.appendChild(slide.cloneNode(true)));
+    }
+
+    let singleSetWidth = 0;
+    let scrollPosition = 0;
+    const speed = 0.8;
+    let isDragging = false;
+    let startX = 0;
+    let startScrollPosition = 0;
+
+    const calcWidth = () => { singleSetWidth = track.scrollWidth / 4; };
+    const wrapPos = () => {
+      if (singleSetWidth <= 0) return;
+      while (scrollPosition >= singleSetWidth) scrollPosition -= singleSetWidth;
+      while (scrollPosition < 0) scrollPosition += singleSetWidth;
+    };
+    const applyPos = () => {
+      track.style.transform = `translateX(-${singleSetWidth + scrollPosition}px)`;
+    };
+
+    track.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      startX = e.clientX;
+      startScrollPosition = scrollPosition;
+      track.classList.add('is-dragging');
+      track.setPointerCapture(e.pointerId);
     });
-  }
 
-  let singleSetWidth = 0;
-  let scrollPosition = 0;
-  const speed = 0.8;
-  let isDragging = false;
-  let startX = 0;
-  let startScrollPosition = 0;
+    track.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      scrollPosition = startScrollPosition - (e.clientX - startX);
+      wrapPos();
+      applyPos();
+    });
 
-  function calcSingleSetWidth() {
-    singleSetWidth = track.scrollWidth / 4;
-  }
+    const endDrag = (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      track.classList.remove('is-dragging');
+      if (e && track.hasPointerCapture(e.pointerId)) track.releasePointerCapture(e.pointerId);
+    };
 
-  function wrapPosition() {
-    if (singleSetWidth <= 0) return;
-    while (scrollPosition >= singleSetWidth) {
-      scrollPosition -= singleSetWidth;
-    }
-    while (scrollPosition < 0) {
-      scrollPosition += singleSetWidth;
-    }
-  }
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
 
-  function applyTransform() {
-    const visualOffset = singleSetWidth + scrollPosition;
-    track.style.transform = `translateX(-${visualOffset}px)`;
-  }
+    const loopSlider = () => {
+      if (!isDragging && singleSetWidth > 0) {
+        scrollPosition += speed;
+        wrapPos();
+        applyPos();
+      }
+      requestAnimationFrame(loopSlider);
+    };
 
-  track.addEventListener('pointerdown', (e) => {
-    isDragging = true;
-    startX = e.clientX;
-    startScrollPosition = scrollPosition;
-    track.classList.add('is-dragging');
-    track.setPointerCapture(e.pointerId);
-  });
-
-  track.addEventListener('pointermove', (e) => {
-    if (!isDragging) return;
-    const deltaX = e.clientX - startX;
-    scrollPosition = startScrollPosition - deltaX;
-    wrapPosition();
-    applyTransform();
-  });
-
-  function endDrag(e) {
-    if (!isDragging) return;
-    isDragging = false;
-    track.classList.remove('is-dragging');
-    if (e && track.hasPointerCapture(e.pointerId)) {
-      track.releasePointerCapture(e.pointerId);
-    }
-  }
-
-  track.addEventListener('pointerup', endDrag);
-  track.addEventListener('pointercancel', endDrag);
-
-  function loopSlider() {
-    if (!isDragging && singleSetWidth > 0) {
-      scrollPosition += speed;
-      wrapPosition();
-      applyTransform();
-    }
+    calcWidth();
+    applyPos();
+    window.addEventListener('load', () => { calcWidth(); applyPos(); });
+    window.addEventListener('resize', () => { calcWidth(); wrapPos(); applyPos(); });
     requestAnimationFrame(loopSlider);
   }
-
-  window.addEventListener('load', () => {
-    calcSingleSetWidth();
-    applyTransform();
-    requestAnimationFrame(loopSlider);
-  });
-
-  window.addEventListener('resize', () => {
-    calcSingleSetWidth();
-    wrapPosition();
-    applyTransform();
-  });
 
   // ==============================
-  // 2. スクロールでふわっと表示する処理
+  // 2. スクロールでふわっと表示
   // ==============================
   const fadeElements = document.querySelectorAll('.fade-in');
-
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-      }
+      if (entry.isIntersecting) entry.target.classList.add('is-visible');
     });
-  }, {
-    threshold: 0.15
-  });
-
+  }, { threshold: 0.1 });
   fadeElements.forEach(el => observer.observe(el));
 
   // ==============================
-  // 3. パスワード認証＆ページめくり演出処理（スマホタップ完全対応）
+  // 3. パスワード認証＆ページめくり演出
   // ==============================
   const modal = document.getElementById('passwordModal');
   const closeBtn = document.getElementById('modalCloseBtn');
@@ -118,18 +92,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const input = document.getElementById('passwordInput');
   const errorMsg = document.getElementById('modalError');
   const secretCards = document.querySelectorAll('.secret-target');
-
   let activeCard = null;
 
   function handleCardActivate(card) {
     if (card.dataset.isFlipping === 'true') return;
-
     if (card.dataset.unlocked === 'true') {
-      const isCurrentlyTrue = card.classList.contains('is-unlocked');
-      flipCardToMode(card, !isCurrentlyTrue);
+      flipCardToMode(card, !card.classList.contains('is-unlocked'));
       return;
     }
-
     activeCard = card;
     input.value = '';
     errorMsg.textContent = '';
@@ -153,9 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
     card.dataset.normalSubname = subnameEl ? subnameEl.textContent : '';
     card.dataset.normalDesc = descEl ? descEl.innerHTML : '';
 
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let handledByTouch = false;
+    let touchStartX = 0, touchStartY = 0, handledByTouch = false;
 
     card.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) {
@@ -176,13 +144,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     card.addEventListener('click', () => {
-      if (handledByTouch) {
-        handledByTouch = false;
-        return;
-      }
-      const selection = window.getSelection();
-      if (selection && selection.toString().length > 0) return;
-
+      if (handledByTouch) { handledByTouch = false; return; }
+      const sel = window.getSelection();
+      if (sel && sel.toString().length > 0) return;
       handleCardActivate(card);
     });
   });
@@ -190,24 +154,16 @@ document.addEventListener('DOMContentLoaded', () => {
   function flipCardToMode(card, showTrueForm) {
     if (card.dataset.isFlipping === 'true') return;
     card.dataset.isFlipping = 'true';
-
     card.classList.add('is-flipping-out');
 
     setTimeout(() => {
       applyCardData(card, showTrueForm);
-
       card.classList.remove('is-flipping-out');
       card.classList.add('is-flipping-in-ready');
-
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          card.classList.remove('is-flipping-in-ready');
-        });
+        requestAnimationFrame(() => card.classList.remove('is-flipping-in-ready'));
       });
-
-      setTimeout(() => {
-        card.dataset.isFlipping = 'false';
-      }, 450);
+      setTimeout(() => { card.dataset.isFlipping = 'false'; }, 450);
     }, 350);
   }
 
@@ -220,7 +176,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const descEl = card.querySelector('.js-chara-desc');
     const normalProfile = card.querySelector('.js-normal-profile');
     const trueProfile = card.querySelector('.js-true-profile');
-    const badge = card.querySelector('.secret-badge');
 
     if (showTrueForm) {
       card.classList.add('is-unlocked');
@@ -232,7 +187,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (descEl && card.dataset.trueDesc) descEl.textContent = card.dataset.trueDesc;
       if (normalProfile) normalProfile.hidden = true;
       if (trueProfile) trueProfile.hidden = false;
-      if (badge) badge.textContent = '🔓 TRUE FORM（タップで戻す）';
     } else {
       card.classList.remove('is-unlocked');
       if (imgEl) imgEl.src = card.dataset.normalImage;
@@ -243,7 +197,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (descEl) descEl.innerHTML = card.dataset.normalDesc;
       if (normalProfile) normalProfile.hidden = false;
       if (trueProfile) trueProfile.hidden = true;
-      if (badge) badge.textContent = '🔓 UNLOCKED（タップで真の姿へ）';
     }
   }
 
@@ -253,49 +206,34 @@ document.addEventListener('DOMContentLoaded', () => {
     activeCard = null;
   }
 
-  closeBtn.addEventListener('click', closeModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) closeModal();
-  });
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!activeCard) return;
-
-    const entered = input.value.trim();
-    const correctPassword = activeCard.dataset.password;
-    const targetCard = activeCard;
-
-    if (entered === correctPassword) {
-      targetCard.dataset.unlocked = 'true';
-      closeModal();
-      flipCardToMode(targetCard, true);
-    } else {
-      errorMsg.textContent = 'パスワードが違います。';
-      input.value = '';
-      input.focus();
-    }
-  });
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeCard) return;
+      if (input.value.trim() === activeCard.dataset.password) {
+        const target = activeCard;
+        target.dataset.unlocked = 'true';
+        closeModal();
+        flipCardToMode(target, true);
+      } else {
+        errorMsg.textContent = 'パスワードが違います。';
+        input.value = '';
+        input.focus();
+      }
+    });
+  }
 
   // ==============================
-  // 4. カーソル周辺がぐにゃっと歪む弾性グリッド背景
+  // 4. ぐにゃっと歪む弾性グリッド背景
   // ==============================
   const canvas = document.getElementById('bgGridCanvas');
   if (canvas) {
     const ctx = canvas.getContext('2d');
-    let width = 0;
-    let height = 0;
-    let cols = 0;
-    let rows = 0;
-    let points = [];
-
-    const spacing = 42;
-    const radius = 200;
-    const strength = 38;
-    const spring = 0.08;
-    const friction = 0.82;
-
+    let width = 0, height = 0, cols = 0, rows = 0, points = [];
+    const spacing = 42, radius = 200, strength = 38, spring = 0.08, friction = 0.82;
     const pointer = { x: -9999, y: -9999 };
 
     function initGrid() {
@@ -309,40 +247,21 @@ document.addEventListener('DOMContentLoaded', () => {
       cols = Math.ceil(width / spacing) + 4;
       rows = Math.ceil(height / spacing) + 4;
       points = [];
-
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const baseX = (c - 1) * spacing;
           const baseY = (r - 1) * spacing;
-          points.push({
-            baseX,
-            baseY,
-            x: baseX,
-            y: baseY,
-            vx: 0,
-            vy: 0
-          });
+          points.push({ baseX, baseY, x: baseX, y: baseY, vx: 0, vy: 0 });
         }
       }
     }
-    window.addEventListener('mousemove', (e) => {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-    }, { passive: true });
-    window.addEventListener('mouseleave', () => {
-      pointer.x = -9999;
-      pointer.y = -9999;
-    });
+
+    window.addEventListener('mousemove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+    window.addEventListener('mouseleave', () => { pointer.x = -9999; pointer.y = -9999; });
     window.addEventListener('touchmove', (e) => {
-      if (e.touches.length > 0) {
-        pointer.x = e.touches[0].clientX;
-        pointer.y = e.touches[0].clientY;
-      }
+      if (e.touches.length > 0) { pointer.x = e.touches[0].clientX; pointer.y = e.touches[0].clientY; }
     }, { passive: true });
-    window.addEventListener('touchend', () => {
-      pointer.x = -9999;
-      pointer.y = -9999;
-    });
+    window.addEventListener('touchend', () => { pointer.x = -9999; pointer.y = -9999; });
     function animateGrid() {
       ctx.clearRect(0, 0, width, height);
       for (let i = 0; i < points.length; i++) {
@@ -350,45 +269,34 @@ document.addEventListener('DOMContentLoaded', () => {
         const dx = p.baseX - pointer.x;
         const dy = p.baseY - pointer.y;
         const dist = Math.hypot(dx, dy);
-        let targetX = p.baseX;
-        let targetY = p.baseY;
+        let targetX = p.baseX, targetY = p.baseY;
         if (dist < radius && dist > 0) {
           const wave = Math.sin((1 - dist / radius) * Math.PI);
           const angle = Math.atan2(dy, dx);
           targetX += Math.cos(angle) * wave * strength;
           targetY += Math.sin(angle) * wave * strength;
         }
-        p.vx += (targetX - p.x) * spring;
-        p.vy += (targetY - p.y) * spring;
-        p.vx *= friction;
-        p.vy *= friction;
+        p.vx = (p.vx + (targetX - p.x) * spring) * friction;
+        p.vy = (p.vy + (targetY - p.y) * spring) * friction;
         p.x += p.vx;
         p.y += p.vy;
       }
-      // 変更前：ctx.strokeStyle = 'rgba(58, 123, 213, 0.16)';
-      // 変更後（パステルラベンダーピンクのグリッド線）：
       ctx.strokeStyle = 'rgba(216, 167, 202, 0.28)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       for (let r = 0; r < rows; r++) {
-        const startIdx = r * cols;
-        ctx.moveTo(points[startIdx].x, points[startIdx].y);
+        const s = r * cols;
+        ctx.moveTo(points[s].x, points[s].y);
         for (let c = 1; c < cols - 1; c++) {
-          const curr = points[startIdx + c];
-          const next = points[startIdx + c + 1];
-          const midX = (curr.x + next.x) / 2;
-          const midY = (curr.y + next.y) / 2;
-          ctx.quadraticCurveTo(curr.x, curr.y, midX, midY);
+          const curr = points[s + c], next = points[s + c + 1];
+          ctx.quadraticCurveTo(curr.x, curr.y, (curr.x + next.x) / 2, (curr.y + next.y) / 2);
         }
       }
       for (let c = 0; c < cols; c++) {
         ctx.moveTo(points[c].x, points[c].y);
         for (let r = 1; r < rows - 1; r++) {
-          const curr = points[r * cols + c];
-          const next = points[(r + 1) * cols + c];
-          const midX = (curr.x + next.x) / 2;
-          const midY = (curr.y + next.y) / 2;
-          ctx.quadraticCurveTo(curr.x, curr.y, midX, midY);
+          const curr = points[r * cols + c], next = points[(r + 1) * cols + c];
+          ctx.quadraticCurveTo(curr.x, curr.y, (curr.x + next.x) / 2, (curr.y + next.y) / 2);
         }
       }
       ctx.stroke();
@@ -398,5 +306,11 @@ document.addEventListener('DOMContentLoaded', () => {
     animateGrid();
     window.addEventListener('resize', initGrid);
   }
+  // ==============================
+  // 5. スクロール連動で白い帯が定期的に通過
+  // ==============================
+  window.addEventListener('scroll', () => {
+    const moveY = (window.scrollY * 0.7) % 620;
+    document.body.style.setProperty('--scroll-band-y', moveY + 'px');
+  }, { passive: true });
 });
-

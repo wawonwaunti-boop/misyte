@@ -8,10 +8,30 @@
 body {
   position: relative;
   font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-  background-color: #fdf8fa; /* ほんのりピンクがかったパステルホワイト */
+  background-color: #f7eef5; /* 白い帯がくっきり映える淡いパステルラベンダーピンク */
   color: #554d5e;
   line-height: 1.7;
   overflow-x: hidden;
+}
+
+/* スクロールで定期的に通過するパキッとした白い帯 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: -2;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -25deg,
+    transparent 0px,
+    transparent 420px,
+    #ffffff 420px,
+    #ffffff 540px,
+    transparent 540px,
+    transparent 620px
+  );
+  transform: translate3d(0, var(--scroll-band-y, 0px), 0);
+  will-change: transform;
 }
 
 /* ぐにゃっと動く背景グリッド用Canvas */
@@ -24,7 +44,7 @@ body {
   pointer-events: none;
 }
 
-/* ヘッダー（優しいパステルラベンダーグレー） */
+/* ヘッダー（パステルグラデーション） */
 .site-header {
   text-align: center;
   padding: 40px 20px;
@@ -44,9 +64,9 @@ body {
   margin-top: 5px;
 }
 
-/* 無限ループスライドショーのスタイル（淡いパステル背景） */
+/* 無限ループスライドショーのスタイル */
 .slider-section {
-  background-color: #f4eef7;
+  background-color: rgba(244, 238, 247, 0.85);
   border-bottom: 1px solid #eadff0;
   padding: 30px 0;
   overflow: hidden;
@@ -112,7 +132,7 @@ body {
   display: flex;
   align-items: center;
   gap: 40px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   padding: 40px;
@@ -151,7 +171,7 @@ body {
   transition: none;
 }
 
-/* ★CLICK TO UNLOCK バッジを非表示にする */
+/* CLICK TO UNLOCK バッジを非表示 */
 .secret-badge {
   display: none !important;
 }
@@ -173,7 +193,7 @@ body {
 
 .chara-catch {
   display: inline-block;
-  color: #e87a90; /* パステルローズピンク */
+  color: #e87a90;
   font-weight: bold;
   font-size: 0.95rem;
   margin-bottom: 8px;
@@ -182,7 +202,7 @@ body {
 .chara-name {
   font-size: 1.8rem;
   color: #4a4254;
-  border-bottom: 2px solid #f4a7b9; /* パステルピンクの下線 */
+  border-bottom: 2px solid #f4a7b9;
   padding-bottom: 8px;
   margin-bottom: 20px;
 }
@@ -199,7 +219,7 @@ body {
   display: grid;
   grid-template-columns: 100px 1fr;
   gap: 8px 15px;
-  background: #fdf4f7; /* 淡いピンクベージュ */
+  background: #fdf4f7;
   border: 1px solid #f7e4ec;
   padding: 15px 20px;
   border-radius: 10px;
@@ -213,7 +233,7 @@ body {
 
 .chara-profile dt {
   font-weight: bold;
-  color: #9b7ea6; /* パステルパープル */
+  color: #9b7ea6;
 }
 
 .chara-desc {
@@ -221,7 +241,7 @@ body {
   color: #5c5366;
 }
 
-/* ★真の姿が解放されたときのパステルナイトデザイン */
+/* 真の姿が解放されたときのパステルナイトデザイン */
 .chara-card.is-unlocked {
   background: linear-gradient(135deg, #3c3556 0%, #563d67 100%);
   border-color: #7d6394;
@@ -278,7 +298,7 @@ body {
   85% { transform: translateY(-6px) scale(1, 1); }
 }
 
-/* ★パスワード入力モーダル（パステル調） */
+/* パスワード入力モーダル（パステル調） */
 .modal-overlay {
   position: fixed;
   inset: 0;
