@@ -7,16 +7,17 @@
 
 body {
   font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-  background-color: #f0ffff;
-  color: #ffffff;
+  background-color: #f4f6f9;
+  color: #333;
   line-height: 1.7;
+  overflow-x: hidden;
 }
 
 /* ヘッダー */
 .site-header {
   text-align: center;
-  padding: 50px 20px;
-  background-color: #ffb6c1;
+  padding: 40px 20px;
+  background-color: #222;
   color: #fff;
 }
 
@@ -31,27 +32,83 @@ body {
   margin-top: 5px;
 }
 
+/* 無限ループスライドショーのスタイル */
+.slider-section {
+  background-color: #1a1a1a;
+  padding: 30px 0;
+  overflow: hidden;
+}
+
+.slider-wrapper {
+  width: 100%;
+  overflow: hidden;
+}
+
+.slider-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  cursor: grab; /* マウスで掴める見た目に */
+  user-select: none; /* なぞったときに画像やテキストが青く選択されるのを防止 */
+  touch-action: pan-y; /* 縦スクロールは残しつつ横なぞりをJSで滑らかに処理 */
+}
+
+.slider-track.is-dragging {
+  cursor: grabbing; /* 掴んでいる最中のカーソル */
+}
+
+.slide {
+  width: 280px;
+  flex-shrink: 0;
+  padding: 0 12px;
+  text-align: center;
+}
+
+.slide img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  display: block;
+  -webkit-user-drag: none; /* 画像の標準ドラッグを無効化 */
+}
+
+.slider-btn {
+  display: none;
+}
+
 /* メインエリア */
 .container {
   max-width: 960px;
-  margin: 40px auto;
+  margin: 50px auto;
   padding: 0 20px;
+}
+
+/* スクロールでふわっと出るアニメーション用 */
+.fade-in {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.fade-in.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* キャラクターカード */
 .chara-card {
-  position: relative; /* ミニキャラの配置基準 */
+  position: relative;
   display: flex;
   align-items: center;
   gap: 40px;
-  background: #f09393;
+  background: #fff;
   padding: 40px;
   border-radius: 12px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-  margin-bottom: 40px;
+  margin-bottom: 50px;
 }
 
-/* 画像とテキストを左右反転させる設定 */
 .chara-card.reverse {
   flex-direction: row-reverse;
 }
@@ -73,7 +130,7 @@ body {
 
 .chara-catch {
   display: inline-block;
-  color: #47e9d3;
+  color: #3a7bd5;
   font-weight: bold;
   font-size: 0.95rem;
   margin-bottom: 8px;
@@ -81,7 +138,7 @@ body {
 
 .chara-name {
   font-size: 1.8rem;
-  border-bottom: 2px solid #ffffff;
+  border-bottom: 2px solid #3a7bd5;
   padding-bottom: 8px;
   margin-bottom: 20px;
 }
@@ -89,17 +146,16 @@ body {
 .chara-name span {
   display: block;
   font-size: 0.85rem;
-  color: #ffffff;
+  color: #888;
   font-weight: normal;
   letter-spacing: 0.1em;
 }
 
-/* プロフィール表 */
 .chara-profile {
   display: grid;
   grid-template-columns: 100px 1fr;
   gap: 8px 15px;
-  background: #e4c0c0;
+  background: #f8f9fa;
   padding: 15px 20px;
   border-radius: 8px;
   margin-bottom: 20px;
@@ -108,45 +164,35 @@ body {
 
 .chara-profile dt {
   font-weight: bold;
-  color: #ffffff;
+  color: #555;
 }
 
 .chara-desc {
   font-size: 0.95rem;
-  color: #b6b6b6;
+  color: #444;
 }
 
-/* ミニキャラの配置（通常カード＝左の立ち絵の横） */
+/* ミニキャラ（PCはカード外側に配置） */
 .mini-chara {
   position: absolute;
-  bottom: 15px;
-  left: 20px;         /* ← right ではなく left に変更 */
-  width: 200px;
+  bottom: -20px;
+  right: -40px;
+  width: 180px;
   height: auto;
   pointer-events: none;
   animation: bounce 1.8s ease-in-out infinite;
 }
 
-/* 左右反転カード（.reverse）のときは右の立ち絵の横 */
 .chara-card.reverse .mini-chara {
-  left: auto;
-  right: 20px;        /* ← left ではなく right に変更 */
+  right: auto;
+  left: -40px;
 }
 
-/* 跳ねる動きの定義 */
 @keyframes bounce {
-  0%, 100% {
-    transform: translateY(0) scale(1.05, 0.95);
-  }
-  40% {
-    transform: translateY(-20px) scale(0.95, 1.05);
-  }
-  70% {
-    transform: translateY(0) scale(1.02, 0.98);
-  }
-  85% {
-    transform: translateY(-6px) scale(1, 1);
-  }
+  0%, 100% { transform: translateY(0) scale(1.05, 0.95); }
+  40% { transform: translateY(-20px) scale(0.95, 1.05); }
+  70% { transform: translateY(0) scale(1.02, 0.98); }
+  85% { transform: translateY(-6px) scale(1, 1); }
 }
 
 /* フッター */
@@ -159,6 +205,11 @@ body {
 
 /* スマホ対応（画面幅768px以下） */
 @media (max-width: 768px) {
+  .slide {
+    width: 180px;
+    padding: 0 8px;
+  }
+
   .chara-card,
   .chara-card.reverse {
     flex-direction: column;
@@ -166,12 +217,11 @@ body {
     gap: 20px;
   }
 
-  /* スマホのときだけ「浮かせる配置」を解除して紹介文の下に並べる */
   .mini-chara,
   .chara-card.reverse .mini-chara {
-    position: static;       /* 浮かせるのを解除 */
-    width: 140px;           /* スマホでの見やすい大きさ（好みで調整OK） */
-    margin: 10px 0 0 auto;  /* 右寄せにして紹介文の下に配置（中央寄せなら auto auto） */
+    position: static;
+    width: 140px;
+    margin: 10px 0 0 auto;
     display: block;
   }
 }
