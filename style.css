@@ -73,7 +73,7 @@ body {
   -webkit-user-drag: none;
 }
 
-/* メインエリア（★3Dの奥行きを設定してページめくりを立体的に見せる） */
+/* メインエリア（3Dの奥行きを設定してページめくりを立体的に見せる） */
 .container {
   max-width: 960px;
   margin: 50px auto;
@@ -104,12 +104,18 @@ body {
   border-radius: 12px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
   margin-bottom: 50px;
-  cursor: pointer;
   transform-style: preserve-3d;
   transition: background-color 0.4s ease, color 0.4s ease, box-shadow 0.3s ease, transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.chara-card:hover {
+/* ★秘密があるカードはPC・スマホともにタップ/クリックを確実に認識させる */
+.chara-card.secret-target {
+  cursor: pointer;
+  touch-action: manipulation; /* ダブルタップ拡大を防ぎタップ反応を高速化 */
+  -webkit-tap-highlight-color: rgba(58, 123, 213, 0.15); /* スマホでタップしたときに一瞬反応色を出す */
+}
+
+.chara-card.secret-target:hover {
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
 }
 
@@ -117,17 +123,17 @@ body {
   flex-direction: row-reverse;
 }
 
-/* ★ページめくりアニメーション中の状態（前半：90度閉じていく） */
+/* ページめくりアニメーション中の状態（前半：90度閉じていく） */
 .chara-card.is-flipping-out {
   transform: rotateY(90deg) scale(0.96);
   box-shadow: -20px 15px 35px rgba(0, 0, 0, 0.25);
   transition: transform 0.35s ease-in, box-shadow 0.35s ease-in;
 }
 
-/* ★ページめくりアニメーション中の状態（後半：反対側から開く準備） */
+/* ページめくりアニメーション中の状態（後半：反対側から開く準備） */
 .chara-card.is-flipping-in-ready {
   transform: rotateY(-90deg) scale(0.96);
-  transition: none; /* 一瞬で反対側の角度へ移動 */
+  transition: none;
 }
 
 /* 鍵マークのヒントバッジ */
@@ -278,6 +284,7 @@ body {
   inset: 0;
   background: rgba(0, 0, 0, 0.75);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -316,6 +323,7 @@ body {
   font-size: 1.6rem;
   cursor: pointer;
   line-height: 1;
+  padding: 5px;
 }
 
 .modal-close:hover {
@@ -338,7 +346,7 @@ body {
 .modal-input {
   width: 100%;
   padding: 12px 15px;
-  font-size: 1rem;
+  font-size: 16px; /* ★16px以上にすることでiPhoneで入力時に画面が勝手にズームされるのを防止 */
   border-radius: 8px;
   border: 1px solid #444;
   background: #121217;
@@ -394,7 +402,7 @@ body {
   .chara-card,
   .chara-card.reverse {
     flex-direction: column;
-    padding: 40px 25px 25px;
+    padding: 45px 25px 25px;
     gap: 20px;
   }
 
