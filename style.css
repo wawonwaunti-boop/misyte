@@ -8,28 +8,29 @@
 body {
   position: relative;
   font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-  background-color: #eef2f7;
-  color: #333;
+  background-color: #fdf8fa; /* ほんのりピンクがかったパステルホワイト */
+  color: #554d5e;
   line-height: 1.7;
   overflow-x: hidden;
 }
 
-/* ★ぐにゃっと動く背景グリッド用Canvas */
+/* ぐにゃっと動く背景グリッド用Canvas */
 #bgGridCanvas {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   z-index: -1;
-  pointer-events: none; /* クリックやスクロールの邪魔をしない */
+  pointer-events: none;
 }
 
-/* ヘッダー */
+/* ヘッダー（優しいパステルラベンダーグレー） */
 .site-header {
   text-align: center;
   padding: 40px 20px;
-  background-color: #222;
+  background: linear-gradient(135deg, #b8b5ff 0%, #f7b2c4 100%);
   color: #fff;
+  text-shadow: 0 2px 6px rgba(92, 84, 112, 0.2);
 }
 
 .site-header h1 {
@@ -39,13 +40,14 @@ body {
 
 .site-header p {
   font-size: 0.9rem;
-  color: #aaa;
+  color: rgba(255, 255, 255, 0.92);
   margin-top: 5px;
 }
 
-/* 無限ループスライドショーのスタイル */
+/* 無限ループスライドショーのスタイル（淡いパステル背景） */
 .slider-section {
-  background-color: #1a1a1a;
+  background-color: #f4eef7;
+  border-bottom: 1px solid #eadff0;
   padding: 30px 0;
   overflow: hidden;
 }
@@ -78,13 +80,13 @@ body {
 .slide img {
   width: 100%;
   height: auto;
-  border-radius: 10px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(155, 137, 179, 0.22);
   display: block;
   -webkit-user-drag: none;
 }
 
-/* メインエリア（3Dの奥行きを設定してページめくりを立体的に見せる） */
+/* メインエリア */
 .container {
   max-width: 960px;
   margin: 50px auto;
@@ -110,63 +112,48 @@ body {
   display: flex;
   align-items: center;
   gap: 40px;
-  background: rgba(255, 255, 255, 0.88); /* 後ろでぐにゃっと動くグリッドがうっすら透ける透過度 */
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   padding: 40px;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  border-radius: 16px;
+  border: 1px solid #f2e6ef;
+  box-shadow: 0 6px 20px rgba(184, 181, 255, 0.18);
   margin-bottom: 50px;
   transform-style: preserve-3d;
   transition: background-color 0.4s ease, color 0.4s ease, box-shadow 0.3s ease, transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 秘密があるカードはPC・スマホともにタップ/クリックを確実に認識させる */
+/* 秘密があるカード */
 .chara-card.secret-target {
   cursor: pointer;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgba(58, 123, 213, 0.15);
+  -webkit-tap-highlight-color: rgba(247, 178, 196, 0.2);
 }
 
 .chara-card.secret-target:hover {
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 10px 28px rgba(242, 132, 158, 0.25);
 }
 
 .chara-card.reverse {
   flex-direction: row-reverse;
 }
 
-/* ページめくりアニメーション中の状態（前半：90度閉じていく） */
+/* ページめくりアニメーション中の状態 */
 .chara-card.is-flipping-out {
   transform: rotateY(90deg) scale(0.96);
-  box-shadow: -20px 15px 35px rgba(0, 0, 0, 0.25);
+  box-shadow: -20px 15px 35px rgba(155, 137, 179, 0.25);
   transition: transform 0.35s ease-in, box-shadow 0.35s ease-in;
 }
 
-/* ページめくりアニメーション中の状態（後半：反対側から開く準備） */
 .chara-card.is-flipping-in-ready {
   transform: rotateY(-90deg) scale(0.96);
   transition: none;
 }
 
-/* 鍵マークのヒントバッジ */
+/* ★CLICK TO UNLOCK バッジを非表示にする */
 .secret-badge {
-  position: absolute;
-  top: 15px;
-  right: 20px;
-  font-size: 0.75rem;
-  font-weight: bold;
-  letter-spacing: 0.08em;
-  color: #888;
-  background: #f0f2f5;
-  padding: 4px 10px;
-  border-radius: 20px;
-  transition: all 0.3s ease;
-}
-
-.chara-card.reverse .secret-badge {
-  right: auto;
-  left: 20px;
+  display: none !important;
 }
 
 .chara-image {
@@ -177,7 +164,7 @@ body {
 .chara-image img {
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 .chara-info {
@@ -186,7 +173,7 @@ body {
 
 .chara-catch {
   display: inline-block;
-  color: #3a7bd5;
+  color: #e87a90; /* パステルローズピンク */
   font-weight: bold;
   font-size: 0.95rem;
   margin-bottom: 8px;
@@ -194,7 +181,8 @@ body {
 
 .chara-name {
   font-size: 1.8rem;
-  border-bottom: 2px solid #3a7bd5;
+  color: #4a4254;
+  border-bottom: 2px solid #f4a7b9; /* パステルピンクの下線 */
   padding-bottom: 8px;
   margin-bottom: 20px;
 }
@@ -202,7 +190,7 @@ body {
 .chara-name small {
   display: block;
   font-size: 0.85rem;
-  color: #888;
+  color: #a398b0;
   font-weight: normal;
   letter-spacing: 0.1em;
 }
@@ -211,9 +199,10 @@ body {
   display: grid;
   grid-template-columns: 100px 1fr;
   gap: 8px 15px;
-  background: #f8f9fa;
+  background: #fdf4f7; /* 淡いピンクベージュ */
+  border: 1px solid #f7e4ec;
   padding: 15px 20px;
-  border-radius: 8px;
+  border-radius: 10px;
   margin-bottom: 20px;
   font-size: 0.95rem;
 }
@@ -224,51 +213,49 @@ body {
 
 .chara-profile dt {
   font-weight: bold;
-  color: #555;
+  color: #9b7ea6; /* パステルパープル */
 }
 
 .chara-desc {
   font-size: 0.95rem;
-  color: #444;
+  color: #5c5366;
 }
 
-/* 真の姿が解放されたときの特別デザイン */
+/* ★真の姿が解放されたときのパステルナイトデザイン */
 .chara-card.is-unlocked {
-  background: linear-gradient(135deg, #1b1724 0%, #2c1623 100%);
-  color: #f3f3f3;
-  box-shadow: 0 10px 30px rgba(139, 0, 0, 0.35);
-}
-
-.chara-card.is-unlocked .secret-badge {
-  background: #b81d3a;
-  color: #fff;
+  background: linear-gradient(135deg, #3c3556 0%, #563d67 100%);
+  border-color: #7d6394;
+  color: #fdf8fc;
+  box-shadow: 0 12px 32px rgba(92, 68, 117, 0.32);
 }
 
 .chara-card.is-unlocked .chara-catch {
-  color: #ff6b81;
+  color: #ffb3c6;
 }
 
 .chara-card.is-unlocked .chara-name {
-  border-bottom-color: #ff4757;
+  color: #fff;
+  border-bottom-color: #ffccd5;
 }
 
 .chara-card.is-unlocked .chara-name small {
-  color: #bbb;
+  color: #d8c8e8;
 }
 
 .chara-card.is-unlocked .chara-profile {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .chara-card.is-unlocked .chara-profile dt {
-  color: #ff8fa3;
+  color: #ffc2d1;
 }
 
 .chara-card.is-unlocked .chara-desc {
-  color: #e0e0e0;
+  color: #f3eaf7;
 }
 
-/* ミニキャラ（PCはカード外側に配置） */
+/* ミニキャラ */
 .mini-chara {
   position: absolute;
   bottom: -20px;
@@ -291,13 +278,13 @@ body {
   85% { transform: translateY(-6px) scale(1, 1); }
 }
 
-/* パスワード入力モーダル */
+/* ★パスワード入力モーダル（パステル調） */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(74, 66, 84, 0.55);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -315,15 +302,15 @@ body {
 
 .modal-box {
   position: relative;
-  background: #1e1e26;
-  color: #fff;
+  background: #fffafc;
+  color: #554d5e;
   width: 100%;
   max-width: 380px;
   padding: 35px 28px 30px;
-  border-radius: 14px;
+  border-radius: 18px;
   text-align: center;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 15px 40px rgba(155, 137, 179, 0.35);
+  border: 2px solid #f4d8e4;
 }
 
 .modal-close {
@@ -332,7 +319,7 @@ body {
   right: 15px;
   background: none;
   border: none;
-  color: #aaa;
+  color: #b0a4bd;
   font-size: 1.6rem;
   cursor: pointer;
   line-height: 1;
@@ -340,19 +327,19 @@ body {
 }
 
 .modal-close:hover {
-  color: #fff;
+  color: #e87a90;
 }
 
 .modal-title {
   font-size: 1.3rem;
   letter-spacing: 0.15em;
-  color: #ff6b81;
+  color: #e87a90;
   margin-bottom: 10px;
 }
 
 .modal-text {
   font-size: 0.88rem;
-  color: #ccc;
+  color: #7a7085;
   margin-bottom: 20px;
 }
 
@@ -360,20 +347,21 @@ body {
   width: 100%;
   padding: 12px 15px;
   font-size: 16px;
-  border-radius: 8px;
-  border: 1px solid #444;
-  background: #121217;
-  color: #fff;
+  border-radius: 10px;
+  border: 1.5px solid #e6d5e8;
+  background: #fdf6f9;
+  color: #4a4254;
   text-align: center;
   outline: none;
 }
 
 .modal-input:focus {
-  border-color: #ff6b81;
+  border-color: #f4a7b9;
+  background: #fff;
 }
 
 .modal-error {
-  color: #ff5252;
+  color: #e06377;
   font-size: 0.82rem;
   min-height: 1.4em;
   margin: 8px 0;
@@ -386,22 +374,23 @@ body {
   font-weight: bold;
   letter-spacing: 0.1em;
   color: #fff;
-  background: #d63031;
+  background: linear-gradient(135deg, #f4a7b9 0%, #b8b5ff 100%);
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: background 0.2s ease;
+  box-shadow: 0 4px 12px rgba(244, 167, 185, 0.35);
+  transition: opacity 0.2s ease, transform 0.1s ease;
 }
 
 .modal-submit:hover {
-  background: #ff4757;
+  opacity: 0.9;
 }
 
 /* フッター */
 .site-footer {
   text-align: center;
   padding: 30px;
-  color: #777;
+  color: #a398b0;
   font-size: 0.85rem;
 }
 
@@ -415,7 +404,7 @@ body {
   .chara-card,
   .chara-card.reverse {
     flex-direction: column;
-    padding: 45px 25px 25px;
+    padding: 30px 25px 25px;
     gap: 20px;
   }
 

@@ -365,7 +365,9 @@ document.addEventListener('DOMContentLoaded', () => {
         p.x += p.vx;
         p.y += p.vy;
       }
-      ctx.strokeStyle = 'rgba(58, 123, 213, 0.16)';
+      // 変更前：ctx.strokeStyle = 'rgba(58, 123, 213, 0.16)';
+      // 変更後（パステルラベンダーピンクのグリッド線）：
+      ctx.strokeStyle = 'rgba(216, 167, 202, 0.28)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       for (let r = 0; r < rows; r++) {
