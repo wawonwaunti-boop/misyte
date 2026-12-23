@@ -14,12 +14,10 @@
     <p>探索者倉庫</p>
   </header>
 
-
-    <!-- ★追加：画像が自動で横に流れるスライドショー -->
+  <!-- 画像が自動で横に流れるスライドショー（指なぞり＆無限ループ対応） -->
   <section class="slider-section">
     <div class="slider-wrapper">
       <div class="slider-track" id="sliderTrack">
-        <!-- スライドさせたい画像（立ち絵やスチルなど）を並べます -->
         <div class="slide"><img src="MAGGY889_D.png" alt="マギー"></div>
         <div class="slide"><img src="pekaD.png" alt="セプペカ"></div>
         <div class="slide"><img src="sinnmiheD.png" alt="しんみへ"></div>
@@ -27,126 +25,212 @@
         <div class="slide"><img src="町葬屋D.png" alt="ちょうそうや"></div>
         <div class="slide"><img src="らぷくぉ_ディスプレイ.png" alt="ラプクォ"></div>
       </div>
-      <!-- 左右切り替えボタン -->
-      <button class="slider-btn prev" id="prevBtn">&#10094;</button>
-      <button class="slider-btn next" id="nextBtn">&#10095;</button>
     </div>
   </section>
 
   <main class="container">
-    <!-- キャラクター1 -->
-    <section class="chara-card">
+    <!-- キャラクター1：金 太楼 -->
+    <section class="chara-card fade-in secret-target"
+      data-password="1234"
+      data-true-image="web用きんちゃろ.png"
+      data-true-mini="web用SDちゃろ.png"
+      data-true-catch="「ここに真の姿のセリフを入れます」"
+      data-true-name="真・金 太楼"
+      data-true-subname="TRUE JIN TAIRAN"
+      data-true-desc="ここにパスワード解除後に表示される【真の姿】の紹介文を入れます。">
+
+      <span class="secret-badge">🔒 CLICK TO UNLOCK</span>
+
       <div class="chara-image">
-        <!-- 用意した立ち絵のファイル名に変更してください -->
-        <img src="web用きんちゃろ.png" alt="キャラクター1の立ち絵">
+        <img src="web用きんちゃろ.png" alt="キャラクター1の立ち絵" class="js-chara-img">
       </div>
       <div class="chara-info">
-        <span class="chara-catch">「金チャンビーム♡♡これで貴方もワタシのト･リ･コ♡」</span>
-        <h2 class="chara-name">金 太楼 <span>JIN TAIRAN</span></h2>
+        <span class="chara-catch js-chara-catch">「金チャンビーム♡♡これで貴方もワタシのト･リ･コ♡」</span>
+        <h2 class="chara-name">
+          <span class="js-chara-name">金 太楼</span>
+          <small class="js-chara-subname">JIN TAIRAN</small>
+        </h2>
         
-        <dl class="chara-profile">
+        <!-- 表のプロフィール -->
+        <dl class="chara-profile js-normal-profile">
           <dt>年齢</dt><dd>21歳</dd>
           <dt>身長</dt><dd>181cm</dd>
           <dt>誕生日</dt><dd>1/24</dd>
           <dt>好きなもの</dt><dd>自分、パーティー、キラキラしたもの、美しいもの</dd>
         </dl>
 
-        <p class="chara-desc">
+        <!-- 真の姿のプロフィール -->
+        <dl class="chara-profile true-profile js-true-profile" hidden>
+          <dt>正体</dt><dd>？？？</dd>
+          <dt>能力</dt><dd>？？？</dd>
+          <dt>所属</dt><dd>？？？</dd>
+          <dt>備考</dt><dd>？？？</dd>
+        </dl>
+
+        <div class="chara-desc js-chara-desc">
           <p>ミラーボールのように明るく表情がコロコロ変わる。常にキラキラしている。</p>
           <p>基本的に未来に関する暗いことは言わない。暗い未来なんて嫌よね！</p>
-        </p>
+        </div>
       </div>
 
-      <!-- ミニキャラ画像（用意した透過PNGなどのファイル名に変更してください） -->
-      <img src="web用SDちゃろ.png" alt="ミニキャラ1" class="mini-chara">
+      <img src="web用SDちゃろ.png" alt="ミニキャラ1" class="mini-chara js-mini-img">
     </section>
 
-    <!-- キャラクター2（左右反転レイアウト） -->
-    <section class="chara-card reverse">
+    <!-- キャラクター2：ロザリア=アプローズ（左右反転レイアウト） -->
+    <section class="chara-card reverse fade-in secret-target"
+      data-password="1234"
+      data-true-image="web用ロザリア.png"
+      data-true-mini="web用SDロザリア.png"
+      data-true-catch="「ここに真の姿のセリフを入れます」"
+      data-true-name="真・ロザリア=アプローズ"
+      data-true-subname="TRUE ROSALIA=APPLAUSE"
+      data-true-desc="ここにパスワード解除後に表示される【真の姿】の紹介文を入れます。">
+
+      <span class="secret-badge">🔒 CLICK TO UNLOCK</span>
+
       <div class="chara-image">
-        <img src="web用ロザリア.png" alt="キャラクター2の立ち絵">
+        <img src="web用ロザリア.png" alt="キャラクター2の立ち絵" class="js-chara-img">
       </div>
       <div class="chara-info">
-        <span class="chara-catch">「アタシが生徒会長になった理由？そんなの簡単、堅苦しい高速を緩くしたげるため。もっと自由に生きよ！」</span>
-        <h2 class="chara-name">ロザリア=アプローズ　<span>ROSALIA=APPLAUSE</span></h2>
+        <span class="chara-catch js-chara-catch">「アタシが生徒会長になった理由？そんなの簡単、堅苦しい高速を緩くしたげるため。もっと自由に生きよ！」</span>
+        <h2 class="chara-name">
+          <span class="js-chara-name">ロザリア=アプローズ</span>
+          <small class="js-chara-subname">ROSALIA=APPLAUSE</small>
+        </h2>
         
-        <dl class="chara-profile">
+        <dl class="chara-profile js-normal-profile">
           <dt>年齢</dt><dd>18歳</dd>
           <dt>身長</dt><dd>163cm</dd>
           <dt>誕生日</dt><dd>5/9</dd>
           <dt>好きなもの</dt><dd>自分、甘いもの</dd>
         </dl>
 
-        <p class="chara-desc">
+        <dl class="chara-profile true-profile js-true-profile" hidden>
+          <dt>正体</dt><dd>？？？</dd>
+          <dt>能力</dt><dd>？？？</dd>
+          <dt>所属</dt><dd>？？？</dd>
+          <dt>備考</dt><dd>？？？</dd>
+        </dl>
+
+        <div class="chara-desc js-chara-desc">
           <p>わがままでナルシスト。自分の容姿に絶対的な自信がある。</p>
           <p>好きなものは好き！嫌いなものは嫌い！とハッキリ好みが分かれている</p>
-        </p>
+        </div>
       </div>
 
-      <!-- ミニキャラ画像 -->
-      <img src="web用SDロザリア.png" alt="ミニキャラ2" class="mini-chara">
+      <img src="web用SDロザリア.png" alt="ミニキャラ2" class="mini-chara js-mini-img">
     </section>
 
-        <section class="chara-card">
+    <!-- キャラクター3：四ツ辻 那執 -->
+    <section class="chara-card fade-in secret-target"
+      data-password="1234"
+      data-true-image="web用なちょ.png"
+      data-true-mini="web用SDなちょ.png"
+      data-true-catch="「ここに真の姿のセリフを入れます」"
+      data-true-name="真・四ツ辻 那執"
+      data-true-subname="TRUE YOTUTUJI NATORI"
+      data-true-desc="ここにパスワード解除後に表示される【真の姿】の紹介文を入れます。">
+
+      <span class="secret-badge">🔒 CLICK TO UNLOCK</span>
+
       <div class="chara-image">
-        <!-- 用意した立ち絵のファイル名に変更してください -->
-        <img src="web用なちょ.png" alt="キャラクター3の立ち絵">
+        <img src="web用なちょ.png" alt="キャラクター3の立ち絵" class="js-chara-img">
       </div>
       <div class="chara-info">
-        <span class="chara-catch">「こんにちはお客様！！私、四ツ辻と申します当館で使用人長させていただいております以後よろしくお願いしますよ！！」</span>
-        <h2 class="chara-name">四ツ辻 那執 <span>YOTUTUJI NATORI</span></h2>
+        <span class="chara-catch js-chara-catch">「こんにちはお客様！！私、四ツ辻と申します当館で使用人長させていただいております以後よろしくお願いしますよ！！」</span>
+        <h2 class="chara-name">
+          <span class="js-chara-name">四ツ辻 那執</span>
+          <small class="js-chara-subname">YOTUTUJI NATORI</small>
+        </h2>
         
-        <dl class="chara-profile">
+        <dl class="chara-profile js-normal-profile">
           <dt>年齢</dt><dd>37歳</dd>
           <dt>身長</dt><dd>183cm</dd>
           <dt>誕生日</dt><dd>????</dd>
           <dt>好きなもの</dt><dd>家事全般、裁縫、ラジオ体操、歌唱</dd>
         </dl>
 
-        <p class="chara-desc">
+        <dl class="chara-profile true-profile js-true-profile" hidden>
+          <dt>正体</dt><dd>？？？</dd>
+          <dt>能力</dt><dd>？？？</dd>
+          <dt>所属</dt><dd>？？？</dd>
+          <dt>備考</dt><dd>？？？</dd>
+        </dl>
+
+        <div class="chara-desc js-chara-desc">
           <p>表向きはとても使用人とは思えないほどやかましく、一言で言うと変人。</p>
           <p>だがやるべき事はしっかりとこなし気配りも出来る。ボケかと思いきや真面目な人間。</p>
-        </p>
+        </div>
       </div>
 
-      <!-- ミニキャラ画像（用意した透過PNGなどのファイル名に変更してください） -->
-      <img src="web用SDなちょ.png" alt="ミニキャラ3" class="mini-chara">
+      <img src="web用SDなちょ.png" alt="ミニキャラ3" class="mini-chara js-mini-img">
     </section>
 
-    <section class="chara-card reverse">
+    <!-- キャラクター4：アディー（左右反転レイアウト） -->
+    <section class="chara-card reverse fade-in secret-target"
+      data-password="1234"
+      data-true-image="web用あで.png"
+      data-true-mini="web用SDあで.png"
+      data-true-catch="「ここに真の姿のセリフを入れます」"
+      data-true-name="真・アディー"
+      data-true-subname="TRUE ADDIE"
+      data-true-desc="ここにパスワード解除後に表示される【真の姿】の紹介文を入れます。">
+
+      <span class="secret-badge">🔒 CLICK TO UNLOCK</span>
+
       <div class="chara-image">
-        <img src="web用あで.png" alt="キャラクター4の立ち絵">
+        <img src="web用あで.png" alt="キャラクター4の立ち絵" class="js-chara-img">
       </div>
       <div class="chara-info">
-        <span class="chara-catch">「たすけてぇ～！えくそしすとに殺される！！」</span>
-        <h2 class="chara-name">アディー　<span>ADDIE</span></h2>
+        <span class="chara-catch js-chara-catch">「たすけてぇ～！えくそしすとに殺される！！」</span>
+        <h2 class="chara-name">
+          <span class="js-chara-name">アディー</span>
+          <small class="js-chara-subname">ADDIE</small>
+        </h2>
         
-        <dl class="chara-profile">
+        <dl class="chara-profile js-normal-profile">
           <dt>年齢</dt><dd>22歳</dd>
           <dt>身長</dt><dd>154cm</dd>
           <dt>誕生日</dt><dd>????</dd>
           <dt>好きなもの</dt><dd>パパ、ケーキ、賭け事全般、お金</dd>
         </dl>
 
-        <p class="chara-desc">
+        <dl class="chara-profile true-profile js-true-profile" hidden>
+          <dt>正体</dt><dd>？？？</dd>
+          <dt>能力</dt><dd>？？？</dd>
+          <dt>所属</dt><dd>？？？</dd>
+          <dt>備考</dt><dd>？？？</dd>
+        </dl>
+
+        <div class="chara-desc js-chara-desc">
           <p>ギャンブラー吸血鬼</p>
           <p>常に負けているので義父に毎度毎度お金をいただいている</p>
-        </p>
+        </div>
       </div>
 
-      <!-- ミニキャラ画像 -->
-      <img src="web用SDあで.png" alt="ミニキャラ4" class="mini-chara">
+      <img src="web用SDあで.png" alt="ミニキャラ4" class="mini-chara js-mini-img">
     </section>
 
   </main>
-
-  
 
   <footer class="site-footer">
     <p>&copy; 2026 KAWASAKi</p>
   </footer>
 
-  <!-- ★追加：JavaScriptファイルの読み込み -->
+  <!-- パスワード入力モーダル -->
+  <div class="modal-overlay" id="passwordModal" aria-hidden="true">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="閉じる">&times;</button>
+      <h3 class="modal-title">SECRET DATA</h3>
+      <p class="modal-text">真の姿を開示するにはパスワードを入力してください。</p>
+      <form id="passwordForm">
+        <input type="password" id="passwordInput" class="modal-input" placeholder="パスワードを入力" autocomplete="off" required>
+        <p class="modal-error" id="modalError"></p>
+        <button type="submit" class="modal-submit">解除する</button>
+      </form>
+    </div>
+  </div>
+
   <script src="script.js"></script>
   
 </body>

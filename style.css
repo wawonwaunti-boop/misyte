@@ -48,13 +48,13 @@ body {
   display: flex;
   width: max-content;
   will-change: transform;
-  cursor: grab; /* マウスで掴める見た目に */
-  user-select: none; /* なぞったときに画像やテキストが青く選択されるのを防止 */
-  touch-action: pan-y; /* 縦スクロールは残しつつ横なぞりをJSで滑らかに処理 */
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
 }
 
 .slider-track.is-dragging {
-  cursor: grabbing; /* 掴んでいる最中のカーソル */
+  cursor: grabbing;
 }
 
 .slide {
@@ -70,18 +70,15 @@ body {
   border-radius: 10px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   display: block;
-  -webkit-user-drag: none; /* 画像の標準ドラッグを無効化 */
+  -webkit-user-drag: none;
 }
 
-.slider-btn {
-  display: none;
-}
-
-/* メインエリア */
+/* メインエリア（★3Dの奥行きを設定してページめくりを立体的に見せる） */
 .container {
   max-width: 960px;
   margin: 50px auto;
   padding: 0 20px;
+  perspective: 1800px;
 }
 
 /* スクロールでふわっと出るアニメーション用 */
@@ -107,10 +104,50 @@ body {
   border-radius: 12px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
   margin-bottom: 50px;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: background-color 0.4s ease, color 0.4s ease, box-shadow 0.3s ease, transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.chara-card:hover {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
 }
 
 .chara-card.reverse {
   flex-direction: row-reverse;
+}
+
+/* ★ページめくりアニメーション中の状態（前半：90度閉じていく） */
+.chara-card.is-flipping-out {
+  transform: rotateY(90deg) scale(0.96);
+  box-shadow: -20px 15px 35px rgba(0, 0, 0, 0.25);
+  transition: transform 0.35s ease-in, box-shadow 0.35s ease-in;
+}
+
+/* ★ページめくりアニメーション中の状態（後半：反対側から開く準備） */
+.chara-card.is-flipping-in-ready {
+  transform: rotateY(-90deg) scale(0.96);
+  transition: none; /* 一瞬で反対側の角度へ移動 */
+}
+
+/* 鍵マークのヒントバッジ */
+.secret-badge {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  color: #888;
+  background: #f0f2f5;
+  padding: 4px 10px;
+  border-radius: 20px;
+  transition: all 0.3s ease;
+}
+
+.chara-card.reverse .secret-badge {
+  right: auto;
+  left: 20px;
 }
 
 .chara-image {
@@ -143,7 +180,7 @@ body {
   margin-bottom: 20px;
 }
 
-.chara-name span {
+.chara-name small {
   display: block;
   font-size: 0.85rem;
   color: #888;
@@ -162,6 +199,10 @@ body {
   font-size: 0.95rem;
 }
 
+.chara-profile[hidden] {
+  display: none;
+}
+
 .chara-profile dt {
   font-weight: bold;
   color: #555;
@@ -170,6 +211,42 @@ body {
 .chara-desc {
   font-size: 0.95rem;
   color: #444;
+}
+
+/* 真の姿が解放されたときの特別デザイン */
+.chara-card.is-unlocked {
+  background: linear-gradient(135deg, #1b1724 0%, #2c1623 100%);
+  color: #f3f3f3;
+  box-shadow: 0 10px 30px rgba(139, 0, 0, 0.35);
+}
+
+.chara-card.is-unlocked .secret-badge {
+  background: #b81d3a;
+  color: #fff;
+}
+
+.chara-card.is-unlocked .chara-catch {
+  color: #ff6b81;
+}
+
+.chara-card.is-unlocked .chara-name {
+  border-bottom-color: #ff4757;
+}
+
+.chara-card.is-unlocked .chara-name small {
+  color: #bbb;
+}
+
+.chara-card.is-unlocked .chara-profile {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.chara-card.is-unlocked .chara-profile dt {
+  color: #ff8fa3;
+}
+
+.chara-card.is-unlocked .chara-desc {
+  color: #e0e0e0;
 }
 
 /* ミニキャラ（PCはカード外側に配置） */
@@ -195,6 +272,110 @@ body {
   85% { transform: translateY(-6px) scale(1, 1); }
 }
 
+/* パスワード入力モーダル */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.modal-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-box {
+  position: relative;
+  background: #1e1e26;
+  color: #fff;
+  width: 100%;
+  max-width: 380px;
+  padding: 35px 28px 30px;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 15px;
+  background: none;
+  border: none;
+  color: #aaa;
+  font-size: 1.6rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.modal-close:hover {
+  color: #fff;
+}
+
+.modal-title {
+  font-size: 1.3rem;
+  letter-spacing: 0.15em;
+  color: #ff6b81;
+  margin-bottom: 10px;
+}
+
+.modal-text {
+  font-size: 0.88rem;
+  color: #ccc;
+  margin-bottom: 20px;
+}
+
+.modal-input {
+  width: 100%;
+  padding: 12px 15px;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: 1px solid #444;
+  background: #121217;
+  color: #fff;
+  text-align: center;
+  outline: none;
+}
+
+.modal-input:focus {
+  border-color: #ff6b81;
+}
+
+.modal-error {
+  color: #ff5252;
+  font-size: 0.82rem;
+  min-height: 1.4em;
+  margin: 8px 0;
+}
+
+.modal-submit {
+  width: 100%;
+  padding: 12px;
+  font-size: 1rem;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  color: #fff;
+  background: #d63031;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.modal-submit:hover {
+  background: #ff4757;
+}
+
 /* フッター */
 .site-footer {
   text-align: center;
@@ -213,7 +394,7 @@ body {
   .chara-card,
   .chara-card.reverse {
     flex-direction: column;
-    padding: 25px;
+    padding: 40px 25px 25px;
     gap: 20px;
   }
 
