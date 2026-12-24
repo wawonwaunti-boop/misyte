@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CCFOLIA ROOMS | KAWASAKi</title>
+  <link rel="icon" href="webアイコン用.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <canvas id="bgGridCanvas"></canvas>
+
+  <header class="site-header">
+    <h1>CCFOLIA ROOMS</h1>
+    <p>ココフォリア部屋紹介</p>
+  </header>
+
+  <nav class="site-nav">
+    <a href="index.html">HOME</a>
+    <a href="about.html">ABOUT</a>
+    <a href="characters.html">CHARACTERS</a>
+    <a href="scenarios.html">SCENARIOS</a> <!-- ★ここを追加 -->
+    <a href="rooms.html">CCFOLIA ROOMS</a>
+    <a href="sns.html">SNS / LINKS</a>
+  </nav>
+
+
+  <main class="container">
+    <div class="room-grid">
+      <!-- 部屋カード1（コピペで増やせます） -->
+      <article class="room-card fade-in">
+        <div class="room-thumb">
+          <img src="https://placehold.jp" alt="部屋スクショ1">
+        </div>
+        <div class="room-info">
+          <span class="hub-tag">CoC 6版 / 自作部屋</span>
+          <h3>シナリオ名・部屋タイトル 01</h3>
+          <p>部屋のコンセプトや演出のこだわり、盤面配置のポイントなどをここに書きます。ネタバレ配慮がある場合はその旨も記載できます。</p>
+        </div>
+      </article>
+
+      <!-- 部屋カード2 -->
+      <article class="room-card fade-in">
+        <div class="room-thumb">
+          <img src="https://placehold.jp" alt="部屋スクショ2">
+        </div>
+        <div class="room-info">
+          <span class="hub-tag">CoC 7版 / APNG演出</span>
+          <h3>シナリオ名・部屋タイトル 02</h3>
+          <p>2つ目の部屋紹介です。スクリーンショット画像（16:9の横長画像）を用意して差し替えると綺麗に収まります。</p>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 TSUSEchan</p>
+  </footer>
+
+    <!-- ★追加：部屋スクショ拡大表示モーダル -->
+  <div class="lightbox-overlay" id="roomLightbox" aria-hidden="true">
+    <button type="button" class="lightbox-close" id="lightboxCloseBtn" aria-label="閉じる">&times;</button>
+    <div class="lightbox-content">
+      <img src="" alt="" id="lightboxImg">
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+
+  <script src="script.js"></script>
+</body>
+</html>

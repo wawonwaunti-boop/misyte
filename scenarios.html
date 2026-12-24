@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCENARIOS | KAWASAKi</title>
+  <link rel="icon" href="webアイコン用.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <canvas id="bgGridCanvas"></canvas>
+
+  <header class="site-header">
+    <h1>SCENARIOS</h1>
+    <p>通過済みシナリオまとめ</p>
+  </header>
+
+  <nav class="site-nav">
+    <a href="index.html">HOME</a>
+    <a href="about.html">ABOUT</a>
+    <a href="characters.html">CHARACTERS</a>
+    <a href="scenarios.html" class="active">SCENARIOS</a>
+    <a href="rooms.html">CCFOLIA ROOMS</a>
+    <a href="sns.html">SNS / LINKS</a>
+  </nav>
+
+  <main class="container">
+    <section class="page-card fade-in">
+      <h2 class="section-title">PLAYED LOGS <span>通過済みシナリオ一覧</span></h2>
+      <p class="lead-text">これまでPL・KPとして通過したTRPGシナリオの記録です。ボタンでシステムごとに絞り込めます。</p>
+
+      <!-- システム別絞り込みタブ -->
+      <div class="filter-bar">
+        <button type="button" class="filter-btn active" data-filter="all">ALL（すべて）</button>
+        <button type="button" class="filter-btn" data-filter="coc6">CoC 6版</button>
+        <button type="button" class="filter-btn" data-filter="coc7">CoC 7版</button>
+        <button type="button" class="filter-btn" data-filter="emoklore">エモクロア</button>
+        <button type="button" class="filter-btn" data-filter="kp">KP（回した卓）</button>
+      </div>
+
+      <!-- シナリオ一覧リスト（コピペで何件でも増やせます） -->
+      <div class="scenario-list">
+        <!-- シナリオ1 -->
+        <article class="scenario-item" data-category="coc6">
+          <div class="scenario-meta">
+            <span class="hub-tag">CoC 6版</span>
+            <span class="scenario-date">2026.05</span>
+            <span class="scenario-result survive">両生還</span>
+          </div>
+          <h3 class="scenario-title">シナリオタイトルをここに入れます</h3>
+          <div class="scenario-details">
+            <span><strong>PC：</strong>金 太楼（HO1）</span>
+            <span><strong>KP：</strong>〇〇様</span>
+          </div>
+          <p class="scenario-memo">一言感想や思い出メモなどを記載します（ネタバレなし）。</p>
+        </article>
+
+        <!-- シナリオ2 -->
+        <article class="scenario-item" data-category="coc6">
+          <div class="scenario-meta">
+            <span class="hub-tag">CoC 6版</span>
+            <span class="scenario-date">2026.03</span>
+            <span class="scenario-result survive">生還</span>
+          </div>
+          <h3 class="scenario-title">2つ目の通過シナリオタイトル</h3>
+          <div class="scenario-details">
+            <span><strong>PC：</strong>ロザリア=アプローズ</span>
+            <span><strong>KP：</strong>〇〇様</span>
+          </div>
+          <p class="scenario-memo">ここに感想メモを書きます。ふせったー等に飛ぶリンクを貼ることもできます。</p>
+        </article>
+
+        <!-- シナリオ3（KP卓の例） -->
+        <article class="scenario-item" data-category="kp">
+          <div class="scenario-meta">
+            <span class="hub-tag">KP / CoC 6版</span>
+            <span class="scenario-date">2026.01</span>
+            <span class="scenario-result">END-A</span>
+          </div>
+          <h3 class="scenario-title">KPとして回したシナリオタイトル</h3>
+          <div class="scenario-details">
+            <span><strong>PL：</strong>〇〇様、〇〇様</span>
+          </div>
+          <p class="scenario-memo">お部屋自作・KP担当卓の記録など。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 TSUSEchan</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

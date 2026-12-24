@@ -1,3 +1,10 @@
+/* ダウンロードした「推しゴ」フォントを読み込む設定 */
+@font-face {
+  font-family: "Oshigo";
+  src: url("oshigo.otf") format("opentype");
+  font-display: swap;
+}
+
 /* 基本設定 */
 * {
   box-sizing: border-box;
@@ -8,28 +15,28 @@
 body {
   position: relative;
   font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-  background-color: #f7eef5; /* 白い帯がくっきり映える淡いパステルラベンダーピンク */
-  color: #554d5e;
+  background-color: #FFD4CE;
+  /* ペールピンク（一斤染め）：白い帯がくっきり映えます */
+  color: #5a2320;
+  /* 読みやすい深みのあるマルーン系ダークブラウン */
   line-height: 1.7;
   overflow-x: hidden;
 }
 
-/* スクロールで定期的に通過する、水平（真横）の白い帯 */
+/* スクロールで定期的に通過する水平の白い帯 */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background: repeating-linear-gradient(
-    180deg,
-    transparent 0px,
-    transparent 420px,
-    #ffffff 420px,
-    #ffffff 540px,
-    transparent 540px,
-    transparent 620px
-  );
+  background: repeating-linear-gradient(180deg,
+      transparent 0px,
+      transparent 420px,
+      #ffffff 420px,
+      #ffffff 540px,
+      transparent 540px,
+      transparent 620px);
   background-position: 0 var(--scroll-band-y, 0px);
   will-change: background-position;
 }
@@ -44,30 +51,70 @@ body::before {
   pointer-events: none;
 }
 
-/* ヘッダー（パステルグラデーション） */
+/* ヘッダー（マルーン × キャメルベージュのクラシックグラデーション） */
 .site-header {
   text-align: center;
   padding: 40px 20px;
-  background: linear-gradient(135deg, #b8b5ff 0%, #f7b2c4 100%);
-  color: #fff;
-  text-shadow: 0 2px 6px rgba(92, 84, 112, 0.2);
+  background: linear-gradient(135deg, #81322F 0%, #a34b46 100%);
+  color: #fffaf8;
+  text-shadow: 0 2px 6px rgba(64, 20, 18, 0.3);
 }
 
 .site-header h1 {
+  font-family: "Oshigo", sans-serif;
   letter-spacing: 0.15em;
-  font-size: 2rem;
+  font-size: 2.2rem;
 }
 
 .site-header p {
   font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.92);
+  color: #FFD4CE;
   margin-top: 5px;
+}
+
+/* 全ページ共通ナビゲーションバー */
+.site-nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  background: rgba(255, 250, 248, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 14px 20px;
+  border-bottom: 1.5px solid #D7B190;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.site-nav a {
+  text-decoration: none;
+  color: #81322F;
+  font-weight: bold;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  padding: 6px 14px;
+  border-radius: 20px;
+  transition: all 0.25s ease;
+}
+
+.site-nav a:hover {
+  background: #FFD4CE;
+  color: #81322F;
+}
+
+.site-nav a.active {
+  background: linear-gradient(135deg, #81322F 0%, #9e423e 100%);
+  color: #fffaf8;
+  box-shadow: 0 3px 10px rgba(129, 50, 47, 0.3);
 }
 
 /* 無限ループスライドショーのスタイル */
 .slider-section {
-  background-color: rgba(244, 238, 247, 0.85);
-  border-bottom: 1px solid #eadff0;
+  background-color: rgba(215, 177, 144, 0.35);
+  /* キャメルベージュの淡い透過 */
+  border-bottom: 1px solid #D7B190;
   padding: 30px 0;
   overflow: hidden;
 }
@@ -101,7 +148,8 @@ body::before {
   width: 100%;
   height: auto;
   border-radius: 12px;
-  box-shadow: 0 6px 16px rgba(155, 137, 179, 0.22);
+  border: 2px solid #fffaf8;
+  box-shadow: 0 6px 16px rgba(129, 50, 47, 0.2);
   display: block;
   -webkit-user-drag: none;
 }
@@ -126,33 +174,37 @@ body::before {
   transform: translateY(0);
 }
 
-/* キャラクターカード */
-.chara-card {
+/* キャラクターカード＆汎用ページカード */
+.chara-card,
+.page-card {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 40px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 251, 249, 0.94);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   padding: 40px;
   border-radius: 16px;
-  border: 1px solid #f2e6ef;
-  box-shadow: 0 6px 20px rgba(184, 181, 255, 0.18);
+  border: 2px solid #D7B190;
+  /* キャメルベージュの枠線 */
+  box-shadow: 0 6px 20px rgba(129, 50, 47, 0.12);
   margin-bottom: 50px;
+}
+
+.chara-card {
+  display: flex;
+  align-items: center;
+  gap: 40px;
   transform-style: preserve-3d;
   transition: background-color 0.4s ease, color 0.4s ease, box-shadow 0.3s ease, transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 秘密があるカード */
 .chara-card.secret-target {
   cursor: pointer;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgba(247, 178, 196, 0.2);
+  -webkit-tap-highlight-color: rgba(215, 177, 144, 0.3);
 }
 
 .chara-card.secret-target:hover {
-  box-shadow: 0 10px 28px rgba(242, 132, 158, 0.25);
+  box-shadow: 0 10px 28px rgba(129, 50, 47, 0.22);
 }
 
 .chara-card.reverse {
@@ -162,7 +214,7 @@ body::before {
 /* ページめくりアニメーション中の状態 */
 .chara-card.is-flipping-out {
   transform: rotateY(90deg) scale(0.96);
-  box-shadow: -20px 15px 35px rgba(155, 137, 179, 0.25);
+  box-shadow: -20px 15px 35px rgba(129, 50, 47, 0.25);
   transition: transform 0.35s ease-in, box-shadow 0.35s ease-in;
 }
 
@@ -193,7 +245,8 @@ body::before {
 
 .chara-catch {
   display: inline-block;
-  color: #e87a90;
+  color: #81322F;
+  /* マルーンのセリフ */
   font-weight: bold;
   font-size: 0.95rem;
   margin-bottom: 8px;
@@ -201,26 +254,46 @@ body::before {
 
 .chara-name {
   font-size: 1.8rem;
-  color: #4a4254;
-  border-bottom: 2px solid #f4a7b9;
+  color: #81322F; /* マルーンの見出し */
+  border-bottom: 2px dashed #D7B190; /* キャメルベージュの破線 */
   padding-bottom: 8px;
   margin-bottom: 20px;
 }
 
+.section-title {
+  font-family: "Oshigo", sans-serif;
+  font-size: 1.6rem;
+  color: #81322F;
+  border-bottom: 2px dashed #D7B190;
+  padding-bottom: 8px;
+  margin-bottom: 20px;
+}
+
+
 .chara-name small {
+  font-family: "Helvetica Neue", Arial, sans-serif;
   display: block;
   font-size: 0.85rem;
-  color: #a398b0;
+  color: #b08565;
   font-weight: normal;
   letter-spacing: 0.1em;
+}
+
+.section-title span {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.85rem;
+  color: #b08565;
+  font-weight: normal;
+  margin-left: 10px;
 }
 
 .chara-profile {
   display: grid;
   grid-template-columns: 100px 1fr;
   gap: 8px 15px;
-  background: #fdf4f7;
-  border: 1px solid #f7e4ec;
+  background: rgba(215, 177, 144, 0.22);
+  /* 淡いキャメルベージュの背景 */
+  border: 1px solid #D7B190;
   padding: 15px 20px;
   border-radius: 10px;
   margin-bottom: 20px;
@@ -233,46 +306,52 @@ body::before {
 
 .chara-profile dt {
   font-weight: bold;
-  color: #9b7ea6;
+  color: #81322F;
 }
 
-.chara-desc {
+.chara-desc,
+.lead-text {
   font-size: 0.95rem;
-  color: #5c5366;
+  color: #5a2320;
 }
 
-/* 真の姿が解放されたときのパステルナイトデザイン */
+.lead-text {
+  margin-bottom: 28px;
+}
+
+/* ★真の姿が解放されたときのダークマルーン＆タルトデザイン */
 .chara-card.is-unlocked {
-  background: linear-gradient(135deg, #3c3556 0%, #563d67 100%);
-  border-color: #7d6394;
-  color: #fdf8fc;
-  box-shadow: 0 12px 32px rgba(92, 68, 117, 0.32);
+  background: linear-gradient(135deg, #4f1d1b 0%, #81322F 100%);
+  border-color: #D7B190;
+  color: #fffaf8;
+  box-shadow: 0 12px 32px rgba(79, 29, 27, 0.4);
 }
 
 .chara-card.is-unlocked .chara-catch {
-  color: #ffb3c6;
+  color: #FFD4CE;
+  /* ペールピンクのセリフ */
 }
 
 .chara-card.is-unlocked .chara-name {
-  color: #fff;
-  border-bottom-color: #ffccd5;
+  color: #fffaf8;
+  border-bottom-color: #D7B190;
 }
 
 .chara-card.is-unlocked .chara-name small {
-  color: #d8c8e8;
+  color: #D7B190;
 }
 
 .chara-card.is-unlocked .chara-profile {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 212, 206, 0.12);
+  border-color: rgba(215, 177, 144, 0.4);
 }
 
 .chara-card.is-unlocked .chara-profile dt {
-  color: #ffc2d1;
+  color: #FFD4CE;
 }
 
 .chara-card.is-unlocked .chara-desc {
-  color: #f3eaf7;
+  color: #fff3f0;
 }
 
 /* ミニキャラ */
@@ -292,17 +371,219 @@ body::before {
 }
 
 @keyframes bounce {
-  0%, 100% { transform: translateY(0) scale(1.05, 0.95); }
-  40% { transform: translateY(-20px) scale(0.95, 1.05); }
-  70% { transform: translateY(0) scale(1.02, 0.98); }
-  85% { transform: translateY(-6px) scale(1, 1); }
+
+  0%,
+  100% {
+    transform: translateY(0) scale(1.05, 0.95);
+  }
+
+  40% {
+    transform: translateY(-20px) scale(0.95, 1.05);
+  }
+
+  70% {
+    transform: translateY(0) scale(1.02, 0.98);
+  }
+
+  85% {
+    transform: translateY(-6px) scale(1, 1);
+  }
 }
 
-/* パスワード入力モーダル（パステル調） */
+/* HOME・ABOUT・ROOMS・SNS用パーツ */
+.hub-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  color: #fffaf8;
+  background: #81322F;
+  padding: 3px 10px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.hub-card {
+  display: block;
+  text-decoration: none;
+  background: #fffaf8;
+  border: 1.5px solid #D7B190;
+  border-radius: 14px;
+  padding: 24px;
+  color: #5a2320;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.hub-card:hover {
+  transform: translateY(-4px);
+  background: #fff2ef;
+  box-shadow: 0 8px 20px rgba(129, 50, 47, 0.18);
+}
+
+.hub-card h3 {
+  font-family: "Oshigo", sans-serif;
+  font-size: 1.25rem;
+  color: #81322F;
+  margin-bottom: 6px;
+}
+
+.hub-card p {
+  font-size: 0.88rem;
+  color: #7a4946;
+}
+
+.about-layout {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+}
+
+.about-icon img {
+  width: 160px;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid #D7B190;
+  box-shadow: 0 6px 16px rgba(129, 50, 47, 0.2);
+}
+
+.about-body {
+  flex: 1;
+}
+
+/* プロフィール内の小さな鍵付きボタン（好きな傾向用） */
+.inline-secret-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFD4CE;
+  color: #81322F;
+  border: 1.5px dashed #81322F;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 0.88rem;
+  font-weight: bold;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.inline-secret-btn:hover {
+  background: #D7B190;
+  color: #fffaf8;
+}
+
+.inline-secret-btn.is-revealed {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #5a2320;
+  font-weight: normal;
+  font-size: 0.95rem;
+  cursor: default;
+  text-align: left;
+  line-height: 1.7;
+}
+
+/* ココフォリア部屋紹介グリッド */
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+}
+
+.room-card {
+  background: rgba(255, 251, 249, 0.95);
+  border: 2px solid #D7B190;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(129, 50, 47, 0.12);
+}
+
+.room-thumb {
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.room-thumb img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.room-card:hover .room-thumb img {
+  transform: scale(1.04);
+}
+
+.room-info {
+  padding: 22px;
+}
+
+.room-info h3 {
+  font-size: 1.15rem;
+  color: #81322F;
+  margin-bottom: 8px;
+}
+
+.room-info p {
+  font-size: 0.9rem;
+  color: #5a2320;
+}
+
+/* SNSリンク一覧 */
+.sns-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.sns-item {
+  display: block;
+  text-decoration: none;
+  background: #fffaf8;
+  border: 1.5px solid #D7B190;
+  border-radius: 12px;
+  padding: 18px 22px;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.sns-item:hover {
+  transform: translateX(5px);
+  background: #fff2ef;
+}
+
+.sns-name {
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: #81322F;
+}
+
+.sns-name span {
+  font-size: 0.85rem;
+  color: #b08565;
+  font-weight: normal;
+  margin-left: 8px;
+}
+
+.sns-desc {
+  font-size: 0.88rem;
+  color: #7a4946;
+  margin-top: 4px;
+}
+
+/* パスワード入力モーダル */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(74, 66, 84, 0.55);
+  background: rgba(64, 20, 18, 0.6);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
   display: flex;
@@ -322,15 +603,15 @@ body::before {
 
 .modal-box {
   position: relative;
-  background: #fffafc;
-  color: #554d5e;
+  background: #fffaf8;
+  color: #5a2320;
   width: 100%;
   max-width: 380px;
   padding: 35px 28px 30px;
   border-radius: 18px;
   text-align: center;
-  box-shadow: 0 15px 40px rgba(155, 137, 179, 0.35);
-  border: 2px solid #f4d8e4;
+  box-shadow: 0 15px 40px rgba(64, 20, 18, 0.35);
+  border: 2px solid #D7B190;
 }
 
 .modal-close {
@@ -339,7 +620,7 @@ body::before {
   right: 15px;
   background: none;
   border: none;
-  color: #b0a4bd;
+  color: #b08565;
   font-size: 1.6rem;
   cursor: pointer;
   line-height: 1;
@@ -347,19 +628,20 @@ body::before {
 }
 
 .modal-close:hover {
-  color: #e87a90;
+  color: #81322F;
 }
 
 .modal-title {
-  font-size: 1.3rem;
+  font-family: "Oshigo", sans-serif;
+  font-size: 1.4rem;
   letter-spacing: 0.15em;
-  color: #e87a90;
+  color: #81322F;
   margin-bottom: 10px;
 }
 
 .modal-text {
   font-size: 0.88rem;
-  color: #7a7085;
+  color: #7a4946;
   margin-bottom: 20px;
 }
 
@@ -368,20 +650,20 @@ body::before {
   padding: 12px 15px;
   font-size: 16px;
   border-radius: 10px;
-  border: 1.5px solid #e6d5e8;
-  background: #fdf6f9;
-  color: #4a4254;
+  border: 1.5px solid #D7B190;
+  background: #fff5f3;
+  color: #81322F;
   text-align: center;
   outline: none;
 }
 
 .modal-input:focus {
-  border-color: #f4a7b9;
+  border-color: #81322F;
   background: #fff;
 }
 
 .modal-error {
-  color: #e06377;
+  color: #c0392b;
   font-size: 0.82rem;
   min-height: 1.4em;
   margin: 8px 0;
@@ -393,24 +675,99 @@ body::before {
   font-size: 1rem;
   font-weight: bold;
   letter-spacing: 0.1em;
-  color: #fff;
-  background: linear-gradient(135deg, #f4a7b9 0%, #b8b5ff 100%);
+  color: #fffaf8;
+  background: linear-gradient(135deg, #81322F 0%, #a34b46 100%);
   border: none;
   border-radius: 10px;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(244, 167, 185, 0.35);
-  transition: opacity 0.2s ease, transform 0.1s ease;
+  box-shadow: 0 4px 12px rgba(129, 50, 47, 0.3);
+  transition: opacity 0.2s ease;
 }
 
 .modal-submit:hover {
   opacity: 0.9;
 }
 
+/* 部屋スクショ拡大表示（ライトボックス） */
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(45, 16, 15, 0.88);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 2000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.lightbox-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lightbox-content {
+  max-width: 92vw;
+  max-height: 90vh;
+  text-align: center;
+  transform: scale(0.94);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lightbox-overlay.is-open .lightbox-content {
+  transform: scale(1);
+}
+
+.lightbox-content img {
+  max-width: 100%;
+  max-height: 80vh;
+  border-radius: 12px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+  border: 2px solid #D7B190;
+}
+
+.lightbox-caption {
+  color: #FFD4CE;
+  font-size: 0.95rem;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  margin-top: 14px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 18px;
+  right: 24px;
+  background: rgba(255, 212, 206, 0.2);
+  border: none;
+  color: #fff;
+  font-size: 1.8rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+}
+
+.lightbox-close:hover {
+  background: #81322F;
+  color: #FFD4CE;
+}
+
 /* フッター */
 .site-footer {
   text-align: center;
   padding: 30px;
-  color: #a398b0;
+  color: #81322F;
   font-size: 0.85rem;
 }
 
@@ -435,4 +792,27 @@ body::before {
     margin: 10px 0 0 auto;
     display: block;
   }
+
+  .hub-grid,
+  .room-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-layout {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .page-card {
+    padding: 25px;
+  }
+}
+/* ★追加：ナビゲーション・SNS・各リンク見出しに「推しゴ」を一括適用 */
+.site-nav a,
+.section-title,
+.hub-card h3,
+.room-info h3,
+.sns-name,
+.modal-title {
+  font-family: "Oshigo", sans-serif;
 }

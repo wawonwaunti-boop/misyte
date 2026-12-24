@@ -1,238 +1,82 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>キャラクター紹介 | CHARACTERS</title>
+  <title>HOME | KAWASAKi</title>
   <link rel="icon" href="webアイコン用.png">
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-  <!-- カーソルに反応してぐにゃっと歪む背景グリッド -->
   <canvas id="bgGridCanvas"></canvas>
 
   <header class="site-header">
-    <h1>CHARACTERS</h1>
-    <p>探索者倉庫</p>
+    <h1>KAWASAKi's ARCHIVE</h1>
+    <p>探索者倉庫・創作まとめサイト</p>
   </header>
 
-  <!-- 画像が自動で横に流れるスライドショー（指なぞり＆無限ループ対応） -->
-  <section class="slider-section">
-    <div class="slider-wrapper">
-      <div class="slider-track" id="sliderTrack">
-        <div class="slide"><img src="MAGGY889_D.png" alt="マギー"></div>
-        <div class="slide"><img src="pekaD.png" alt="セプペカ"></div>
-        <div class="slide"><img src="sinnmiheD.png" alt="しんみへ"></div>
-        <div class="slide"><img src="四季送り_D.png" alt="しくおくり"></div>
-        <div class="slide"><img src="町葬屋D.png" alt="ちょうそうや"></div>
-        <div class="slide"><img src="らぷくぉ_ディスプレイ.png" alt="ラプクォ"></div>
-      </div>
-    </div>
-  </section>
+  <!-- 全ページ共通ナビゲーションメニュー -->
+  <nav class="site-nav">
+    <a href="index.html">HOME</a>
+    <a href="about.html">ABOUT</a>
+    <a href="characters.html">CHARACTERS</a>
+    <a href="scenarios.html">SCENARIOS</a> <!-- ★ここを追加 -->
+    <a href="rooms.html">CCFOLIA ROOMS</a>
+    <a href="sns.html">SNS / LINKS</a>
+  </nav>
+
 
   <main class="container">
-    <!-- キャラクター1：金 太楼 -->
-    <section class="chara-card fade-in secret-target"
-      data-password="1234"
-      data-true-image="web用きんちゃろ.png"
-      data-true-mini="web用SDちゃろ.png"
-      data-true-catch="「ここに真の姿のセリフを入れます」"
-      data-true-name="真・金 太楼"
-      data-true-subname="TRUE JIN TAIRAN"
-      data-true-desc="ここにパスワード解除後に表示される【真の姿】の紹介文を入れます。">
+    <section class="page-card fade-in">
+      <h2 class="section-title">WELCOME <span>ようこそ</span></h2>
+      <p class="lead-text">
+        津瀬の探索者、創作キャラまとめサイト<br>
+      </p>
 
-      <span class="secret-badge">🔒 CLICK TO UNLOCK</span>
+      <!-- 各ページへのメニューカード -->
+      <div class="hub-grid">
+        <a href="about.html" class="hub-card">
+          <span class="hub-tag">PROFILE</span>
+          <h3>ABOUT ME</h3>
+          <p>管理人KAWASAKiの自己紹介・傾向・プレイスタイルなど</p>
+        </a>
 
-      <div class="chara-image">
-        <img src="web用きんちゃろ.png" alt="キャラクター1の立ち絵" class="js-chara-img">
+        <a href="characters.html" class="hub-card">
+          <span class="hub-tag">EXPLORERS</span>
+          <h3>CHARACTERS</h3>
+          <p>探索者倉庫。立ち絵・プロフィール・真の姿の記録</p>
+        </a>
+
+        <a href="scenarios.html" class="hub-card">
+          <span class="hub-tag">ARCHIVES</span>
+          <h3>SCENARIOS</h3>
+          <p>通過済みシナリオ一覧・自探索者の参加履歴まとめ</p>
+        </a>
+
+
+        <a href="rooms.html" class="hub-card">
+          <span class="hub-tag">STAGE DESIGN</span>
+          <h3>CCFOLIA ROOMS</h3>
+          <p>制作したココフォリアの部屋スクリーンショット集</p>
+        </a>
+
+        <a href="sns.html" class="hub-card">
+          <span class="hub-tag">CONTACT</span>
+          <h3>SNS / LINKS</h3>
+          <p>X(Twitter)・Bluesky・ふせったー等のリンク一覧</p>
+        </a>
       </div>
-      <div class="chara-info">
-        <span class="chara-catch js-chara-catch">「金チャンビーム♡♡これで貴方もワタシのト･リ･コ♡」</span>
-        <h2 class="chara-name">
-          <span class="js-chara-name">金 太楼</span>
-          <small class="js-chara-subname">JIN TAIRAN</small>
-        </h2>
-        
-        <dl class="chara-profile js-normal-profile">
-          <dt>年齢</dt><dd>21歳</dd>
-          <dt>身長</dt><dd>181cm</dd>
-          <dt>誕生日</dt><dd>1/24</dd>
-          <dt>好きなもの</dt><dd>自分、パーティー、キラキラしたもの、美しいもの</dd>
-        </dl>
-
-        <dl class="chara-profile true-profile js-true-profile" hidden>
-          <dt>正体</dt><dd>？？？</dd>
-          <dt>能力</dt><dd>？？？</dd>
-          <dt>所属</dt><dd>？？？</dd>
-          <dt>備考</dt><dd>？？？</dd>
-        </dl>
-
-        <div class="chara-desc js-chara-desc">
-          <p>ミラーボールのように明るく表情がコロコロ変わる。常にキラキラしている。</p>
-          <p>基本的に未来に関する暗いことは言わない。暗い未来なんて嫌よね！</p>
-        </div>
-      </div>
-
-      <img src="web用SDちゃろ.png" alt="ミニキャラ1" class="mini-chara js-mini-img">
     </section>
-
-    <!-- キャラクター2：ロザリア=アプローズ（左右反転レイアウト） -->
-    <section class="chara-card reverse fade-in secret-target"
-      data-password="1234"
-      data-true-image="web用ロザリア.png"
-      data-true-mini="web用SDロザリア.png"
-      data-true-catch="「ここに真の姿のセリフを入れます」"
-      data-true-name="真・ロザリア=アプローズ"
-      data-true-subname="TRUE ROSALIA=APPLAUSE"
-      data-true-desc="ここにパスワード解除後に表示される【真の姿】の紹介文を入れます。">
-
-      <span class="secret-badge">🔒 CLICK TO UNLOCK</span>
-
-      <div class="chara-image">
-        <img src="web用ロザリア.png" alt="キャラクター2の立ち絵" class="js-chara-img">
-      </div>
-      <div class="chara-info">
-        <span class="chara-catch js-chara-catch">「アタシが生徒会長になった理由？そんなの簡単、堅苦しい高速を緩くしたげるため。もっと自由に生きよ！」</span>
-        <h2 class="chara-name">
-          <span class="js-chara-name">ロザリア=アプローズ</span>
-          <small class="js-chara-subname">ROSALIA=APPLAUSE</small>
-        </h2>
-        
-        <dl class="chara-profile js-normal-profile">
-          <dt>年齢</dt><dd>18歳</dd>
-          <dt>身長</dt><dd>163cm</dd>
-          <dt>誕生日</dt><dd>5/9</dd>
-          <dt>好きなもの</dt><dd>自分、甘いもの</dd>
-        </dl>
-
-        <dl class="chara-profile true-profile js-true-profile" hidden>
-          <dt>正体</dt><dd>？？？</dd>
-          <dt>能力</dt><dd>？？？</dd>
-          <dt>所属</dt><dd>？？？</dd>
-          <dt>備考</dt><dd>？？？</dd>
-        </dl>
-
-        <div class="chara-desc js-chara-desc">
-          <p>わがままでナルシスト。自分の容姿に絶対的な自信がある。</p>
-          <p>好きなものは好き！嫌いなものは嫌い！とハッキリ好みが分かれている</p>
-        </div>
-      </div>
-
-      <img src="web用SDロザリア.png" alt="ミニキャラ2" class="mini-chara js-mini-img">
-    </section>
-
-    <!-- キャラクター3：四ツ辻 那執 -->
-    <section class="chara-card fade-in secret-target"
-      data-password="1234"
-      data-true-image="web用なちょ.png"
-      data-true-mini="web用SDなちょ.png"
-      data-true-catch="「ここに真の姿のセリフを入れます」"
-      data-true-name="真・四ツ辻 那執"
-      data-true-subname="TRUE YOTUTUJI NATORI"
-      data-true-desc="ここにパスワード解除後に表示される【真の姿】の紹介文を入れます。">
-
-      <span class="secret-badge">🔒 CLICK TO UNLOCK</span>
-
-      <div class="chara-image">
-        <img src="web用なちょ.png" alt="キャラクター3の立ち絵" class="js-chara-img">
-      </div>
-      <div class="chara-info">
-        <span class="chara-catch js-chara-catch">「こんにちはお客様！！私、四ツ辻と申します当館で使用人長させていただいております以後よろしくお願いしますよ！！」</span>
-        <h2 class="chara-name">
-          <span class="js-chara-name">四ツ辻 那執</span>
-          <small class="js-chara-subname">YOTUTUJI NATORI</small>
-        </h2>
-        
-        <dl class="chara-profile js-normal-profile">
-          <dt>年齢</dt><dd>37歳</dd>
-          <dt>身長</dt><dd>183cm</dd>
-          <dt>誕生日</dt><dd>????</dd>
-          <dt>好きなもの</dt><dd>家事全般、裁縫、ラジオ体操、歌唱</dd>
-        </dl>
-
-        <dl class="chara-profile true-profile js-true-profile" hidden>
-          <dt>正体</dt><dd>？？？</dd>
-          <dt>能力</dt><dd>？？？</dd>
-          <dt>所属</dt><dd>？？？</dd>
-          <dt>備考</dt><dd>？？？</dd>
-        </dl>
-
-        <div class="chara-desc js-chara-desc">
-          <p>表向きはとても使用人とは思えないほどやかましく、一言で言うと変人。</p>
-          <p>だがやるべき事はしっかりとこなし気配りも出来る。ボケかと思いきや真面目な人間。</p>
-        </div>
-      </div>
-
-      <img src="web用SDなちょ.png" alt="ミニキャラ3" class="mini-chara js-mini-img">
-    </section>
-
-    <!-- キャラクター4：アディー（左右反転レイアウト） -->
-    <section class="chara-card reverse fade-in secret-target"
-      data-password="1234"
-      data-true-image="web用あで.png"
-      data-true-mini="web用SDあで.png"
-      data-true-catch="「ここに真の姿のセリフを入れます」"
-      data-true-name="真・アディー"
-      data-true-subname="TRUE ADDIE"
-      data-true-desc="ここにパスワード解除後に表示される【真の姿】の紹介文を入れます。">
-
-      <span class="secret-badge">🔒 CLICK TO UNLOCK</span>
-
-      <div class="chara-image">
-        <img src="web用あで.png" alt="キャラクター4の立ち絵" class="js-chara-img">
-      </div>
-      <div class="chara-info">
-        <span class="chara-catch js-chara-catch">「たすけてぇ～！えくそしすとに殺される！！」</span>
-        <h2 class="chara-name">
-          <span class="js-chara-name">アディー</span>
-          <small class="js-chara-subname">ADDIE</small>
-        </h2>
-        
-        <dl class="chara-profile js-normal-profile">
-          <dt>年齢</dt><dd>22歳</dd>
-          <dt>身長</dt><dd>154cm</dd>
-          <dt>誕生日</dt><dd>????</dd>
-          <dt>好きなもの</dt><dd>パパ、ケーキ、賭け事全般、お金</dd>
-        </dl>
-
-        <dl class="chara-profile true-profile js-true-profile" hidden>
-          <dt>正体</dt><dd>？？？</dd>
-          <dt>能力</dt><dd>？？？</dd>
-          <dt>所属</dt><dd>？？？</dd>
-          <dt>備考</dt><dd>？？？</dd>
-        </dl>
-
-        <div class="chara-desc js-chara-desc">
-          <p>ギャンブラー吸血鬼</p>
-          <p>常に負けているので義父に毎度毎度お金をいただいている</p>
-        </div>
-      </div>
-
-      <img src="web用SDあで.png" alt="ミニキャラ4" class="mini-chara js-mini-img">
-    </section>
-
   </main>
 
   <footer class="site-footer">
-    <p>&copy; 2026 KAWASAKi</p>
+    <p>&copy; 2026 TSUSEchan</p>
   </footer>
 
-  <!-- パスワード入力モーダル -->
-  <div class="modal-overlay" id="passwordModal" aria-hidden="true">
-    <div class="modal-box">
-      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="閉じる">&times;</button>
-      <h3 class="modal-title">SECRET DATA</h3>
-      <p class="modal-text">真の姿を開示するにはパスワードを入力してください。</p>
-      <form id="passwordForm">
-        <input type="password" id="passwordInput" class="modal-input" placeholder="パスワードを入力" autocomplete="off" required>
-        <p class="modal-error" id="modalError"></p>
-        <button type="submit" class="modal-submit">解除する</button>
-      </form>
-    </div>
-  </div>
-
   <script src="script.js"></script>
-  
 </body>
+
 </html>

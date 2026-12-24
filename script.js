@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
   fadeElements.forEach(el => observer.observe(el));
 
   // ==============================
-  // 3. パスワード認証＆ページめくり演出
+  // 3. パスワード認証＆ページめくり演出（キャラカード＆個別項目両対応）
   // ==============================
   const modal = document.getElementById('passwordModal');
   const closeBtn = document.getElementById('modalCloseBtn');
@@ -92,20 +92,39 @@ document.addEventListener('DOMContentLoaded', () => {
   const input = document.getElementById('passwordInput');
   const errorMsg = document.getElementById('modalError');
   const secretCards = document.querySelectorAll('.secret-target');
-  let activeCard = null;
+  const inlineSecrets = document.querySelectorAll('.js-inline-secret');
 
+  let activeCard = null;
+  let activeInlineBtn = null;
+
+  function openPasswordModal() {
+    input.value = '';
+    errorMsg.textContent = '';
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => input.focus(), 100);
+  }
+
+  // ★個別項目（好きな傾向など）の鍵ボタン処理
+  inlineSecrets.forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('is-revealed')) return;
+      activeCard = null;
+      activeInlineBtn = btn;
+      openPasswordModal();
+    });
+  });
+
+  // キャラカード全体の鍵処理
   function handleCardActivate(card) {
     if (card.dataset.isFlipping === 'true') return;
     if (card.dataset.unlocked === 'true') {
       flipCardToMode(card, !card.classList.contains('is-unlocked'));
       return;
     }
+    activeInlineBtn = null;
     activeCard = card;
-    input.value = '';
-    errorMsg.textContent = '';
-    modal.classList.add('is-open');
-    modal.setAttribute('aria-hidden', 'false');
-    setTimeout(() => input.focus(), 100);
+    openPasswordModal();
   }
 
   secretCards.forEach(card => {
@@ -204,6 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
     activeCard = null;
+    activeInlineBtn = null;
   }
 
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
@@ -212,28 +232,51 @@ document.addEventListener('DOMContentLoaded', () => {
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!activeCard) return;
-      if (input.value.trim() === activeCard.dataset.password) {
-        const target = activeCard;
-        target.dataset.unlocked = 'true';
-        closeModal();
-        flipCardToMode(target, true);
-      } else {
-        errorMsg.textContent = 'パスワードが違います。';
-        input.value = '';
-        input.focus();
+      const entered = input.value.trim();
+
+      // ★個別項目（好きな傾向）のパスワード判定
+      if (activeInlineBtn) {
+        if (entered === activeInlineBtn.dataset.password) {
+          activeInlineBtn.textContent = activeInlineBtn.dataset.secretText;
+          activeInlineBtn.classList.add('is-revealed');
+          closeModal();
+        } else {
+          errorMsg.textContent = 'パスワードが違います。';
+          input.value = '';
+          input.focus();
+        }
+        return;
+      }
+
+      // キャラカードのパスワード判定
+      if (activeCard) {
+        if (entered === activeCard.dataset.password) {
+          const target = activeCard;
+          target.dataset.unlocked = 'true';
+          closeModal();
+          flipCardToMode(target, true);
+        } else {
+          errorMsg.textContent = 'パスワードが違います。';
+          input.value = '';
+          input.focus();
+        }
       }
     });
   }
 
+
   // ==============================
-  // 4. ぐにゃっと歪む弾性グリッド背景
+  // 4. カーソル周辺がぐにゃっと波打つ弾性ドット背景（タルト配色）
   // ==============================
   const canvas = document.getElementById('bgGridCanvas');
   if (canvas) {
     const ctx = canvas.getContext('2d');
     let width = 0, height = 0, cols = 0, rows = 0, points = [];
-    const spacing = 42, radius = 200, strength = 38, spring = 0.08, friction = 0.82;
+    const spacing = 36;    // ドット同士の間隔（px）
+    const radius = 190;    // カーソルの影響が届く範囲（px）
+    const strength = 34;   // ぐにゃっと押し広げられる強さ
+    const spring = 0.08;   // 元の位置に戻るバネの強さ
+    const friction = 0.82; // プルプル揺れる余韻
     const pointer = { x: -9999, y: -9999 };
 
     function initGrid() {
@@ -251,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
         for (let c = 0; c < cols; c++) {
           const baseX = (c - 1) * spacing;
           const baseY = (r - 1) * spacing;
-          points.push({ baseX, baseY, x: baseX, y: baseY, vx: 0, vy: 0 });
+          points.push({ baseX, baseY, x: baseX, y: baseY, vx: 0, vy: 0, wave: 0 });
         }
       }
     }
@@ -262,50 +305,53 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.touches.length > 0) { pointer.x = e.touches[0].clientX; pointer.y = e.touches[0].clientY; }
     }, { passive: true });
     window.addEventListener('touchend', () => { pointer.x = -9999; pointer.y = -9999; });
+
     function animateGrid() {
       ctx.clearRect(0, 0, width, height);
+
       for (let i = 0; i < points.length; i++) {
         const p = points[i];
         const dx = p.baseX - pointer.x;
         const dy = p.baseY - pointer.y;
         const dist = Math.hypot(dx, dy);
         let targetX = p.baseX, targetY = p.baseY;
+        let targetWave = 0;
+
         if (dist < radius && dist > 0) {
-          const wave = Math.sin((1 - dist / radius) * Math.PI);
+          targetWave = Math.sin((1 - dist / radius) * Math.PI);
           const angle = Math.atan2(dy, dx);
-          targetX += Math.cos(angle) * wave * strength;
-          targetY += Math.sin(angle) * wave * strength;
+          targetX += Math.cos(angle) * targetWave * strength;
+          targetY += Math.sin(angle) * targetWave * strength;
         }
+
         p.vx = (p.vx + (targetX - p.x) * spring) * friction;
         p.vy = (p.vy + (targetY - p.y) * spring) * friction;
         p.x += p.vx;
         p.y += p.vy;
-      }
-      ctx.strokeStyle = 'rgba(216, 167, 202, 0.28)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      for (let r = 0; r < rows; r++) {
-        const s = r * cols;
-        ctx.moveTo(points[s].x, points[s].y);
-        for (let c = 1; c < cols - 1; c++) {
-          const curr = points[s + c], next = points[s + c + 1];
-          ctx.quadraticCurveTo(curr.x, curr.y, (curr.x + next.x) / 2, (curr.y + next.y) / 2);
+        p.wave += (targetWave - p.wave) * 0.15;
+
+        // ドットの大きさ（通常2.4px → カーソル付近で最大5.2pxにぷっくり拡大）
+        const dotRadius = 2.4 + p.wave * 2.8;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, dotRadius, 0, Math.PI * 2);
+        // 通常時はキャメルベージュ、カーソル付近ではマルーン色（紅海老茶）に近づく
+        if (p.wave > 0.05) {
+          ctx.fillStyle = `rgba(129, 50, 47, ${0.28 + p.wave * 0.35})`;
+        } else {
+          ctx.fillStyle = 'rgba(186, 138, 102, 0.42)';
         }
+        ctx.fill();
       }
-      for (let c = 0; c < cols; c++) {
-        ctx.moveTo(points[c].x, points[c].y);
-        for (let r = 1; r < rows - 1; r++) {
-          const curr = points[r * cols + c], next = points[(r + 1) * cols + c];
-          ctx.quadraticCurveTo(curr.x, curr.y, (curr.x + next.x) / 2, (curr.y + next.y) / 2);
-        }
-      }
-      ctx.stroke();
+
       requestAnimationFrame(animateGrid);
     }
+
     initGrid();
     animateGrid();
     window.addEventListener('resize', initGrid);
   }
+
   // ==============================
   // 5. スクロール連動で白い帯が定期的に通過
   // ==============================
@@ -313,4 +359,43 @@ document.addEventListener('DOMContentLoaded', () => {
     const moveY = (window.scrollY * 0.7) % 620;
     document.body.style.setProperty('--scroll-band-y', moveY + 'px');
   }, { passive: true });
+
+  // ==============================
+  // 6. ココフォリア部屋スクショの拡大表示（ライトボックス）
+  // ==============================
+  const lightbox = document.getElementById('roomLightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxCaption = document.getElementById('lightboxCaption');
+  const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+  const roomCards = document.querySelectorAll('.room-card');
+
+  if (lightbox && roomCards.length > 0) {
+    roomCards.forEach(card => {
+      const thumbImg = card.querySelector('.room-thumb img');
+      const titleEl = card.querySelector('.room-info h3');
+      if (!thumbImg) return;
+
+      thumbImg.addEventListener('click', () => {
+        lightboxImg.src = thumbImg.src;
+        lightboxImg.alt = thumbImg.alt;
+        lightboxCaption.textContent = titleEl ? titleEl.textContent : '';
+        lightbox.classList.add('is-open');
+        lightbox.setAttribute('aria-hidden', 'false');
+      });
+    });
+
+    const closeLightbox = () => {
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+    };
+
+    if (lightboxCloseBtn) lightboxCloseBtn.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightbox.classList.contains('is-open')) closeLightbox();
+    });
+  }
+
 });

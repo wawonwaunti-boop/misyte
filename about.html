@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ABOUT | KAWASAKi</title>
+  <link rel="icon" href="webアイコン用.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <canvas id="bgGridCanvas"></canvas>
+
+  <header class="site-header">
+    <h1>ABOUT ME</h1>
+    <p>⟡つせのプロフ帳⟡</p>
+  </header>
+
+  <nav class="site-nav">
+    <a href="index.html">HOME</a>
+    <a href="about.html">ABOUT</a>
+    <a href="characters.html">CHARACTERS</a>
+    <a href="scenarios.html">SCENARIOS</a> <!-- ★ここを追加 -->
+    <a href="rooms.html">CCFOLIA ROOMS</a>
+    <a href="sns.html">SNS / LINKS</a>
+  </nav>
+
+
+  <main class="container">
+    <section class="page-card fade-in">
+      <div class="about-layout">
+        <div class="about-icon">
+          <img src="プロフ用アイコン.png" alt="管理人アイコン">
+        </div>
+        <div class="about-body">
+          <h2 class="chara-name">TSUSEchan <span>CREATOR / TRPG PLAYER</span></h2>
+          <dl class="chara-profile">
+            <dt>活動ジャンル</dt>
+            <dd>TRPG（CoC）、イラスト、ココフォリア部屋デザイン</dd>
+
+            <!-- ★ここを変更：data-password に好きなパスワードを設定 -->
+            <dt>好きな要素</dt>
+            <dd>
+              <button type="button" class="inline-secret-btn js-inline-secret" data-password="0104"
+                data-secret-text="HL・うんち(No！スカトロ。マスコットみたいな感情) ・暴力表現・エログロゴア・倫理観の欠如した人間・薬物・兄弟姉妹・双子・家族・男女の絡み(なんでもヨシ︎💕︎)・おじさん(40〜50代だと好ましい)・あと、異様にバニーが好き。すぐバニーを描く">
+                好きな要素 pwヒント:推しの誕生日
+              </button>
+            </dd>
+
+            <dt>作業環境</dt>
+            <dd>CLIP STUDIO PAINT / ココフォリア / YouTube</dd>
+          </dl>
+          <p>
+            <br>
+          <p>20↑ | 女 </p>
+          <br>
+          <p>プレイ可能時間：10:00-18:00、21:00-24:00</p>
+          <p>月火水木金土：夜のみ</p>
+          <p>日曜：全日可能</p>
+          <p>所持ルルブ：CoC6版・CoC2015・マレウスモンストロルム・ラヴクラフトの幻夢境</p>
+          <br>
+          <p>うさぎとか好き。スタレとかすき。TRPG以外だとホヨバに魂握られてる。dongdangもすき<br>
+          <div class="video-wrapper">
+            <!-- ★YouTubeの「共有」→「埋め込む」で出てくるURL（https://youtube.com）に書き換えてください -->
+            <iframe width="560" height="315" src="https://www.youtube.com/embed/DTwIcxxTSZc?si=NvNIQ0AoyaJoPEKR"
+              title="YouTube video player" frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+          あと最近はぽこぽこファームにハマってる。</p>
+          <br>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 TSUSEchan</p>
+  </footer>
+
+  <!-- ★追加：パスワード入力モーダル（characters.htmlと同じもの） -->
+  <div class="modal-overlay" id="passwordModal" aria-hidden="true">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="閉じる">&times;</button>
+      <h3 class="modal-title">SECRET DATA</h3>
+      <p class="modal-text">閲覧するにはパスワードを入力してください。</p>
+      <form id="passwordForm">
+        <input type="password" id="passwordInput" class="modal-input" placeholder="パスワードを入力" autocomplete="off"
+          required>
+        <p class="modal-error" id="modalError"></p>
+        <button type="submit" class="modal-submit">解除する</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
