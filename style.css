@@ -994,3 +994,45 @@ body::before {
     transform: translate(-50%, -115%) scale(1.06) rotate(1.5deg);
   }
 }
+
+/* ★ABOUTページのスマホ表示崩れを修正 */
+@media (max-width: 768px) {
+  .about-layout {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+  }
+
+  .about-body {
+    width: 100%; /* 横幅いっぱいに収める */
+  }
+
+  .about-icon img {
+    width: 130px; /* スマホで見やすいアイコンサイズに調整 */
+    height: 130px;
+  }
+
+  /* スマホではプロフィール表を「項目名の上下に値が並ぶ1列レイアウト」にしてはみ出し防止 */
+  .chara-profile {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 14px 16px;
+    text-align: left;
+  }
+
+  .chara-profile dt {
+    margin-top: 8px;
+    font-size: 0.85rem;
+  }
+
+  .chara-profile dt:first-child {
+    margin-top: 0;
+  }
+
+  .inline-secret-btn {
+    width: 100%;
+    justify-content: center;
+    white-space: normal; /* 長い文字も枠内で綺麗に折り返す */
+  }
+}
