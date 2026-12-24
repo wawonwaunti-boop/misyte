@@ -5,6 +5,20 @@
   font-display: swap;
 }
 
+/* ふてほど丸ゴシックを読み込む設定 */
+@font-face {
+  font-family: "Futehodo";
+  src: url("Futehodo-MaruGothic.ttf") format("truetype");
+  font-display: swap;
+}
+
+/* 天浜線フォントを読み込む設定 */
+@font-face {
+  font-family: "Tenhamasen";
+  src: url("TenhamasenFontVer.3-Regular.otf") format("opentype");
+  font-display: swap;
+}
+
 /* 基本設定 */
 * {
   box-sizing: border-box;
@@ -15,13 +29,12 @@
 body {
   position: relative;
   font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-  background-color: #FFD4CE;
-  /* ペールピンク（一斤染め）：白い帯がくっきり映えます */
+  background-color: #efecec; /* ← 薄いウォームグレーに変更（白い帯もしっかり見えます） */
   color: #5a2320;
-  /* 読みやすい深みのあるマルーン系ダークブラウン */
   line-height: 1.7;
   overflow-x: hidden;
 }
+
 
 /* スクロールで定期的に通過する水平の白い帯 */
 body::before {
@@ -254,8 +267,10 @@ body::before {
 
 .chara-name {
   font-size: 1.8rem;
-  color: #81322F; /* マルーンの見出し */
-  border-bottom: 2px dashed #D7B190; /* キャメルベージュの破線 */
+  color: #81322F;
+  /* マルーンの見出し */
+  border-bottom: 2px dashed #D7B190;
+  /* キャメルベージュの破線 */
   padding-bottom: 8px;
   margin-bottom: 20px;
 }
@@ -355,19 +370,16 @@ body::before {
 }
 
 /* ミニキャラ */
+/* ★ページ全体のいろんな場所にランダム配置されるミニキャラ */
 .mini-chara {
   position: absolute;
-  bottom: -20px;
-  right: -40px;
-  width: 180px;
+  width: 150px;
   height: auto;
+  z-index: 10;
+  /* カードのフチより少し手前に表示（後ろに隠したい場合は 0 に変更） */
   pointer-events: none;
+  /* クリックや文字選択の邪魔をしない */
   animation: bounce 1.8s ease-in-out infinite;
-}
-
-.chara-card.reverse .mini-chara {
-  right: auto;
-  left: -40px;
 }
 
 @keyframes bounce {
@@ -806,7 +818,13 @@ body::before {
   .page-card {
     padding: 25px;
   }
+
+  .mini-chara {
+    width: 95px;
+    /* スマホでは邪魔にならない可愛いサイズに */
+  }
 }
+
 /* ★追加：ナビゲーション・SNS・各リンク見出しに「推しゴ」を一括適用 */
 .site-nav a,
 .section-title,
@@ -815,4 +833,164 @@ body::before {
 .sns-name,
 .modal-title {
   font-family: "Oshigo", sans-serif;
+}
+
+/* ★追加：内側に配置されている各種枠を二重線（double）囲みにする */
+.chara-profile,
+.hub-card,
+.sns-item,
+.scenario-item {
+  border: 4px double #D7B190;
+  /* キャメルベージュの二重線（3px以上だと綺麗に2本に分かれます） */
+}
+
+/* 真の姿（解除後）のプロフィール枠も二重線にする */
+.chara-card.is-unlocked .chara-profile {
+  border: 4px double rgba(215, 177, 144, 0.55);
+}
+
+/* ホバー時も二重線を維持したまま色だけ変える */
+.hub-card:hover,
+.sns-item:hover {
+  border-color: #81322F;
+}
+
+/* ★scenarios.html だけ枠線・影・区切り線をすべてなしにする */
+.scenario-item {
+  border: none !important;
+  box-shadow: none !important;
+  background: rgba(255, 250, 248, 0.92);
+}
+
+.scenario-item:hover {
+  box-shadow: none !important;
+}
+
+.scenario-memo {
+  border-top: none !important;
+  padding-top: 4px;
+}
+
+.page-card:has(.scenario-list) {
+  border: none !important;
+  box-shadow: none !important;
+  background: rgba(255, 251, 249, 0.85);
+}
+
+/* 探索者の名前：ふてほど丸ゴシック */
+.chara-name {
+  font-family: "Futehodo", sans-serif;
+}
+
+/* 探索者のセリフ・紹介文：天浜線フォント */
+.chara-catch,
+.chara-desc {
+  font-family: "Tenhamasen", sans-serif;
+}
+
+/* ココフォリア部屋紹介のタイトル・説明文に天浜線フォントを適用 */
+.room-info h3,
+.room-info p {
+  font-family: "Tenhamasen", sans-serif !important;
+}
+
+/* ★ミニキャラにカーソルが反応するように有効化 */
+.mini-chara {
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+/* ★ミニキャラの楕円セリフ吹き出し */
+.mini-speech-bubble {
+  position: absolute;
+  z-index: 50;
+  background: #fffaf8;
+  color: #81322F;
+  border: 2px solid #D7B190;
+  border-radius: 50%; /* 完全な楕円形にする */
+  padding: 12px 24px; /* 楕円のカーブに文字が被らないよう左右にゆとりを持たせる */
+  font-family: "Tenhamasen", sans-serif;
+  font-size: 0.85rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 5px 15px rgba(129, 50, 47, 0.18);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -95%) scale(0.85);
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* 楕円吹き出しのしっぽ（大丸粒） */
+.mini-speech-bubble::before {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 9px;
+  height: 9px;
+  background: #fffaf8;
+  border: 2px solid #D7B190;
+  border-radius: 50%;
+}
+
+/* 楕円吹き出しのしっぽ（小丸粒） */
+.mini-speech-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -16px;
+  left: 46%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  background: #fffaf8;
+  border: 1.5px solid #D7B190;
+  border-radius: 50%;
+}
+
+/* 表示中の状態（しっぽの丸粒と被らないよう少し高めに浮かせる） */
+.mini-speech-bubble.is-show {
+  opacity: 1;
+  transform: translate(-50%, -115%) scale(1);
+}
+
+/* ★大声キャラ（なちょ）専用の強調（トゲトゲ叫び）吹き出し */
+.mini-speech-bubble.is-shout {
+  border-radius: 0;
+  border: none;
+  background: #81322F; /* マルーン（紅海老茶）の濃い背景で叫び感を強調 */
+  color: #fffaf8;
+  font-size: 0.98rem;
+  letter-spacing: 0.05em;
+  padding: 20px 28px;
+  filter: drop-shadow(0 5px 12px rgba(129, 50, 47, 0.35));
+  /* トゲトゲの強調吹き出し形状（polygonでギザギザを作成） */
+  clip-path: polygon(
+    50% 0%, 61% 14%, 76% 4%, 79% 20%, 96% 17%, 90% 34%, 100% 48%,
+    89% 61%, 97% 78%, 80% 79%, 76% 95%, 61% 85%, 50% 100%,
+    39% 85%, 24% 95%, 20% 79%, 3% 78%, 11% 61%, 0% 48%,
+    10% 34%, 4% 17%, 21% 20%, 24% 4%, 39% 14%
+  );
+}
+
+/* 強調吹き出しのときは楕円用の丸粒しっぽを消す */
+.mini-speech-bubble.is-shout::before,
+.mini-speech-bubble.is-shout::after {
+  display: none;
+}
+
+/* 強調吹き出しが表示されたときに大声でブルブル震えるアニメーション */
+.mini-speech-bubble.is-shout.is-show {
+  animation: shoutShake 0.35s ease-in-out infinite alternate;
+}
+
+@keyframes shoutShake {
+  0% {
+    transform: translate(-50%, -112%) scale(1.03) rotate(-1.5deg);
+  }
+  100% {
+    transform: translate(-50%, -115%) scale(1.06) rotate(1.5deg);
+  }
 }

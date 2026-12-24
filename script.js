@@ -272,9 +272,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (canvas) {
     const ctx = canvas.getContext('2d');
     let width = 0, height = 0, cols = 0, rows = 0, points = [];
-    const spacing = 36;    // ドット同士の間隔（px）
-    const radius = 190;    // カーソルの影響が届く範囲（px）
-    const strength = 34;   // ぐにゃっと押し広げられる強さ
+    const spacing = 46;    // ドットが大きくなった分、間隔を少し広げてバランス調整
+    const radius = 210;    // カーソルの影響が届く範囲（px）
+    const strength = 38;   // ぐにゃっと押し広げられる強さ
     const spring = 0.08;   // 元の位置に戻るバネの強さ
     const friction = 0.82; // プルプル揺れる余韻
     const pointer = { x: -9999, y: -9999 };
@@ -330,8 +330,10 @@ document.addEventListener('DOMContentLoaded', () => {
         p.y += p.vy;
         p.wave += (targetWave - p.wave) * 0.15;
 
-        // ドットの大きさ（通常2.4px → カーソル付近で最大5.2pxにぷっくり拡大）
-        const dotRadius = 2.4 + p.wave * 2.8;
+        // ドットの大きさ（通常5.5px → カーソル付近で最大10.5pxの大きめ水玉に拡大）
+        const dotRadius = 5.5 + p.wave * 5.0;
+
+
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, dotRadius, 0, Math.PI * 2);
@@ -398,4 +400,135 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // ==============================
+  // 8. ミニキャラをページ全体のいろんな場所にランダム配置
+  // ==============================
+  const miniCharas = document.querySelectorAll('.mini-chara');
+
+  if (miniCharas.length > 0) {
+    // まずすべてのミニキャラをカード枠内から出して、ページ全体（body）直下へ移動する
+    miniCharas.forEach(mini => {
+      document.body.appendChild(mini);
+    });
+
+    function scatterMiniCharas() {
+      const pageWidth = document.documentElement.clientWidth;
+      // ページ全体の高さ（ヘッダーやスライドショーより下〜フッターの手前まで）
+      const docHeight = Math.max(
+        document.body.scrollHeight,
+        document.documentElement.scrollHeight
+      );
+      const minTop = 320; // ヘッダーやスライドショーと被らない開始位置
+      const maxTop = Math.max(minTop + 200, docHeight - 220);
+
+      // 配置済みの座標を記録して、ミニキャラ同士が重なりすぎないようにする
+      const placedPositions = [];
+
+      miniCharas.forEach((mini) => {
+        const miniWidth = pageWidth <= 768 ? 95 : 150;
+        let randomX = 0;
+        let randomY = 0;
+        let attempts = 0;
+
+        // 他のミニキャラと近すぎない位置を最大15回まで探す
+        do {
+          // 縦位置：ページの上から下までの間でランダム
+          randomY = minTop + Math.random() * (maxTop - minTop);
+
+          if (pageWidth > 1060) {
+            // PC（画面が広いとき）：中央のカード（幅960px）の「左側余白」か「右側余白」のどちらかにランダム配置
+            const sideMargin = (pageWidth - 960) / 2;
+            const isLeft = Math.random() < 0.5;
+            if (isLeft) {
+              randomX = Math.max(10, Math.random() * Math.max(10, sideMargin - miniWidth * 0.6));
+            } else {
+              const rightStart = pageWidth - sideMargin - miniWidth * 0.4;
+              randomX = Math.min(pageWidth - miniWidth - 10, rightStart + Math.random() * Math.max(10, sideMargin - miniWidth * 0.6));
+            }
+          } else {
+            // タブレット・スマホ（画面が狭いとき）：左端（0〜20px）か右端（画面幅 - ミニキャラ幅 - 20px）のどちらかにランダム配置
+            const isLeft = Math.random() < 0.5;
+            if (isLeft) {
+              randomX = Math.random() * 15;
+            } else {
+              randomX = pageWidth - miniWidth - (Math.random() * 15);
+            }
+          }
+
+          attempts++;
+        } while (
+          attempts < 15 &&
+          placedPositions.some(pos => Math.hypot(pos.x - randomX, pos.y - randomY) < 160)
+        );
+
+        placedPositions.push({ x: randomX, y: randomY });
+
+        // 計算した位置とランダムな跳ねタイミングを適用
+        mini.style.left = `${Math.round(randomX)}px`;
+        mini.style.top = `${Math.round(randomY)}px`;
+        mini.style.right = 'auto';
+        mini.style.bottom = 'auto';
+        mini.style.margin = '0';
+        mini.style.animationDelay = `${(Math.random() * 1.5).toFixed(2)}s`;
+      });
+    }
+
+    // 画像がすべて読み込まれてページの高さが確定してから散りばめる
+    window.addEventListener('load', scatterMiniCharas);
+    // 画面サイズが変わったときも再配置
+    window.addEventListener('resize', scatterMiniCharas);
+  }
+  // ==============================
+  // 9. ミニキャラにカーソル合わせ・タップでセリフ吹き出し表示（なちょ強調対応）
+  // ==============================
+  const speechMinis = document.querySelectorAll('.mini-chara[data-speech]');
+
+  if (speechMinis.length > 0) {
+    const bubble = document.createElement('div');
+    bubble.className = 'mini-speech-bubble';
+    document.body.appendChild(bubble);
+
+    let hideTimer = null;
+
+    function showMiniSpeech(mini) {
+      const rawText = mini.dataset.speech;
+      if (!rawText) return;
+
+      if (mini.dataset.shout === 'true') {
+        bubble.classList.add('is-shout');
+      } else {
+        bubble.classList.remove('is-shout');
+      }
+
+      const lines = rawText.split('｜').map(s => s.trim()).filter(Boolean);
+      const chosenLine = lines[Math.floor(Math.random() * lines.length)];
+      bubble.textContent = chosenLine;
+
+      const rect = mini.getBoundingClientRect();
+      const centerX = rect.left + window.scrollX + rect.width / 2;
+      const topY = rect.top + window.scrollY;
+      const clampedX = Math.max(110, Math.min(document.documentElement.clientWidth - 110, centerX));
+
+      bubble.style.left = clampedX + 'px';
+      bubble.style.top = topY + 'px';
+      bubble.classList.add('is-show');
+
+      if (hideTimer) clearTimeout(hideTimer);
+    }
+
+    function hideMiniSpeech() {
+      bubble.classList.remove('is-show');
+    }
+
+    speechMinis.forEach(mini => {
+      mini.addEventListener('mouseenter', () => showMiniSpeech(mini));
+      mini.addEventListener('mouseleave', hideMiniSpeech);
+
+      mini.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showMiniSpeech(mini);
+        hideTimer = setTimeout(hideMiniSpeech, 2500);
+      });
+    });
+  }
 });
