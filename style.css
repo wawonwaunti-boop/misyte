@@ -1036,3 +1036,11 @@ body::before {
     white-space: normal; /* 長い文字も枠内で綺麗に折り返す */
   }
 }
+
+/* ★画像の長押し保存・ドラッグ保存を抑止する設定 */
+img {
+  -webkit-touch-callout: none; /* iPhone/iPadの長押し「画像を保存」メニューを禁止 */
+  -webkit-user-select: none;   /* 画像の選択を禁止 */
+  user-select: none;
+  -webkit-user-drag: none;     /* Safari/Chromeでの画像ドラッグ持ち出しを禁止 */
+}

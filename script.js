@@ -531,4 +531,17 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
-});
+  // ==============================
+  // 10. 画像の右クリック保存・ドラッグ保存をブロック
+  // ==============================
+  document.addEventListener('contextmenu', (e) => {
+    if (e.target.tagName === 'IMG') {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener('dragstart', (e) => {
+    if (e.target.tagName === 'IMG') {
+      e.preventDefault();
+    }
+  });
