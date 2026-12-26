@@ -710,5 +710,182 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // ==============================
+  // 12. 探索者追加コード作成ツール（characters.html用）
+  // ==============================
+  const openCharaAdminBtn = document.getElementById('openCharaAdminBtn');
+  const closeCharaAdminBtn = document.getElementById('closeCharaAdminBtn');
+  const charaAdminPanel = document.getElementById('charaAdminPanel');
+  const charaGenForm = document.getElementById('charaGenForm');
+  const cGenHasSecret = document.getElementById('cGenHasSecret');
+  const cGenSecretFields = document.getElementById('cGenSecretFields');
+  const charaOutputBox = document.getElementById('charaOutputBox');
+  const generatedCharaOutput = document.getElementById('generatedCharaOutput');
+  const copyCharaCodeBtn = document.getElementById('copyCharaCodeBtn');
+
+  if (openCharaAdminBtn && charaAdminPanel) {
+    openCharaAdminBtn.addEventListener('click', () => {
+      const pwModal = document.getElementById('passwordModal');
+      const pwInput = document.getElementById('passwordInput');
+      const pwError = document.getElementById('modalError');
+      const pwForm = document.getElementById('passwordForm');
+
+      if (!pwModal || !pwForm) return;
+      pwInput.value = '';
+      pwError.textContent = '';
+      pwModal.classList.add('is-open');
+      pwModal.setAttribute('aria-hidden', 'false');
+      setTimeout(() => pwInput.focus(), 100);
+
+      const charaAdminSubmit = (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (pwInput.value.trim() === openCharaAdminBtn.dataset.password) {
+          pwModal.classList.remove('is-open');
+          pwModal.setAttribute('aria-hidden', 'true');
+          charaAdminPanel.hidden = false;
+          pwForm.removeEventListener('submit', charaAdminSubmit, true);
+        } else {
+          pwError.textContent = 'パスワードが違います。';
+          pwInput.value = '';
+          pwInput.focus();
+        }
+      };
+
+      pwForm.addEventListener('submit', charaAdminSubmit, true);
+    });
+
+    if (closeCharaAdminBtn) {
+      closeCharaAdminBtn.addEventListener('click', () => {
+        charaAdminPanel.hidden = true;
+      });
+    }
+
+    if (cGenHasSecret && cGenSecretFields) {
+      cGenHasSecret.addEventListener('change', () => {
+        cGenSecretFields.hidden = !cGenHasSecret.checked;
+      });
+    }
+
+    const escAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const escText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    if (charaGenForm) {
+      charaGenForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const revMode = document.getElementById('cGenReverse').value;
+        const currentCount = document.querySelectorAll('.chara-card').length;
+        const isReverse = revMode === 'reverse' || (revMode === 'auto' && currentCount % 2 === 1);
+
+        const img = escAttr(document.getElementById('cGenImg').value.trim());
+        const mini = escAttr(document.getElementById('cGenMini').value.trim());
+        const speech = escAttr(document.getElementById('cGenSpeech').value.trim());
+        const name = escText(document.getElementById('cGenName').value.trim());
+        const subname = escText(document.getElementById('cGenSubname').value.trim());
+        const catchCopy = escText(document.getElementById('cGenCatch').value.trim());
+        const age = escText(document.getElementById('cGenAge').value.trim());
+        const height = escText(document.getElementById('cGenHeight').value.trim());
+        const birth = escText(document.getElementById('cGenBirth').value.trim());
+        const like = escText(document.getElementById('cGenLike').value.trim());
+        const rawDesc = document.getElementById('cGenDesc').value.trim();
+
+        const descLines = rawDesc.split('\n').map(l => l.trim()).filter(Boolean);
+        const descHtml = descLines.length > 0
+          ? descLines.map(l => `          <p>${escText(l)}</p>`).join('\n')
+          : '          <p></p>';
+
+        const hasSecret = cGenHasSecret && cGenHasSecret.checked;
+        const classes = ['chara-card'];
+        if (isReverse) classes.push('reverse');
+        classes.push('fade-in');
+        if (hasSecret) classes.push('secret-target');
+
+        let code = `    <!-- キャラクター：${name} -->\n`;
+        if (hasSecret) {
+          const pw = escAttr(document.getElementById('cGenPassword').value.trim() || '1234');
+          const tImg = escAttr(document.getElementById('cGenTrueImg').value.trim() || img);
+          const tMini = escAttr(document.getElementById('cGenTrueMini').value.trim() || mini);
+          const tCatch = escAttr(document.getElementById('cGenTrueCatch').value.trim());
+          const tName = escAttr(document.getElementById('cGenTrueName').value.trim() || name);
+          const tSub = escAttr(document.getElementById('cGenTrueSubname').value.trim() || subname);
+          const tDesc = escAttr(document.getElementById('cGenTrueDesc').value.trim());
+
+          code += `    <section class="${classes.join(' ')}"\n`;
+          code += `      data-password="${pw}"\n`;
+          code += `      data-true-image="${tImg}"\n`;
+          if (tMini) code += `      data-true-mini="${tMini}"\n`;
+          code += `      data-true-catch="${tCatch}"\n`;
+          code += `      data-true-name="${tName}"\n`;
+          code += `      data-true-subname="${tSub}"\n`;
+          code += `      data-true-desc="${tDesc}">\n\n`;
+          code += `      <span class="secret-badge">🔒 CLICK TO UNLOCK</span>\n\n`;
+        } else {
+          code += `    <section class="${classes.join(' ')}">\n\n`;
+        }
+
+        code += `      <div class="chara-image">\n`;
+        code += `        <img src="${img}" alt="${name}の立ち絵" class="js-chara-img">\n`;
+        code += `      </div>\n`;
+        code += `      <div class="chara-info">\n`;
+        code += `        <span class="chara-catch js-chara-catch">${catchCopy}</span>\n`;
+        code += `        <h2 class="chara-name">\n`;
+        code += `          <span class="js-chara-name">${name}</span>\n`;
+        code += `          <small class="js-chara-subname">${subname}</small>\n`;
+        code += `        </h2>\n\n`;
+        code += `        <dl class="chara-profile js-normal-profile">\n`;
+        code += `          <dt>年齢</dt><dd>${age}</dd>\n`;
+        code += `          <dt>身長</dt><dd>${height}</dd>\n`;
+        code += `          <dt>誕生日</dt><dd>${birth}</dd>\n`;
+        code += `          <dt>好きなもの</dt><dd>${like}</dd>\n`;
+        code += `        </dl>\n\n`;
+
+        if (hasSecret) {
+          const p1L = escText(document.getElementById('cGenTrueP1Label').value.trim() || '正体');
+          const p1V = escText(document.getElementById('cGenTrueP1Val').value.trim());
+          const p2L = escText(document.getElementById('cGenTrueP2Label').value.trim() || '能力');
+          const p2V = escText(document.getElementById('cGenTrueP2Val').value.trim());
+          const p3L = escText(document.getElementById('cGenTrueP3Label').value.trim() || '所属');
+          const p3V = escText(document.getElementById('cGenTrueP3Val').value.trim());
+          const p4L = escText(document.getElementById('cGenTrueP4Label').value.trim() || '備考');
+          const p4V = escText(document.getElementById('cGenTrueP4Val').value.trim());
+
+          code += `        <dl class="chara-profile true-profile js-true-profile" hidden>\n`;
+          code += `          <dt>${p1L}</dt><dd>${p1V}</dd>\n`;
+          code += `          <dt>${p2L}</dt><dd>${p2V}</dd>\n`;
+          code += `          <dt>${p3L}</dt><dd>${p3V}</dd>\n`;
+          code += `          <dt>${p4L}</dt><dd>${p4V}</dd>\n`;
+          code += `        </dl>\n\n`;
+        }
+
+        code += `        <div class="chara-desc js-chara-desc">\n${descHtml}\n        </div>\n`;
+        code += `      </div>\n`;
+
+        if (mini) {
+          const isShout = document.getElementById('cGenIsShout')?.checked;
+          const shoutAttr = isShout ? `\n        data-shout="true"` : '';
+          const speechAttr = speech ? `\n        data-speech="${speech}"` : '';
+          code += `\n      <img src="${mini}" alt="${name}のミニキャラ" class="mini-chara js-mini-img"${shoutAttr}${speechAttr}>\n`;
+        }
+
+
+        code += `    </section>`;
+
+        generatedCharaOutput.value = code;
+        charaOutputBox.hidden = false;
+      });
+    }
+
+    if (copyCharaCodeBtn && generatedCharaOutput) {
+      copyCharaCodeBtn.addEventListener('click', () => {
+        generatedCharaOutput.select();
+        navigator.clipboard.writeText(generatedCharaOutput.value).then(() => {
+          const orig = copyCharaCodeBtn.textContent;
+          copyCharaCodeBtn.textContent = '✅ コピーしました！';
+          setTimeout(() => { copyCharaCodeBtn.textContent = orig; }, 2000);
+        });
+      });
+    }
+  }
+
 
 });

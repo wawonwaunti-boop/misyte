@@ -1286,3 +1286,38 @@ img {
 .scenario-item[hidden] {
   display: none !important;
 }
+/* ★探索者ページの管理人ボタン配置 */
+.chara-admin-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.chara-admin-bar .admin-open-btn {
+  font-size: 0.85rem;
+  color: #81322F;
+  background: rgba(255, 250, 248, 0.7);
+  border-radius: 12px;
+  padding: 4px 12px;
+}
+
+.admin-secret-section {
+  background: rgba(215, 177, 144, 0.2);
+  border: 1px dashed #D7B190;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.admin-check-label {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.admin-check-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #81322F;
+}
