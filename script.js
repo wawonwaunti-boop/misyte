@@ -684,5 +684,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // ==============================
+  // 7. 通過済みシナリオのカテゴリー絞り込み
+  // ==============================
+  const filterBtns = document.querySelectorAll('.filter-btn');
+
+  if (filterBtns.length > 0) {
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const filter = btn.dataset.filter;
+        // ボタンを押すたびに最新のシナリオ一覧を取得（仮追加分も対象にするため）
+        const currentItems = document.querySelectorAll('.scenario-item');
+
+        currentItems.forEach(item => {
+          if (filter === 'all' || item.dataset.category === filter) {
+            item.hidden = false;
+          } else {
+            item.hidden = true;
+          }
+        });
+      });
+    });
+  }
+
 
 });

@@ -1281,3 +1281,8 @@ img {
   background: #D7B190;
   color: #5a2320;
 }
+
+/* 絞り込みで非表示になったシナリオカードを確実に隠す */
+.scenario-item[hidden] {
+  display: none !important;
+}
