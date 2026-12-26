@@ -27,8 +27,85 @@
 
   <main class="container">
     <section class="page-card fade-in">
-      <h2 class="section-title">PLAYED LOGS <span>通過済みシナリオ一覧</span></h2>
+      <div class="section-header-row">
+        <h2 class="section-title">PLAYED LOGS <span>通過済みシナリオ一覧</span></h2>
+        <!-- ★管理人用の隠しボタン（パスワード入力が開きます） -->
+        <button type="button" class="admin-open-btn" id="openAdminBtn" data-password="0104amghR" title="管理人用">𓆩✧︎𓆪</button>
+      </div>
       <p class="lead-text">これまでPL・KPとして通過したTRPGシナリオの記録です。ボタンでシステムごとに絞り込めます。</p>
+
+      <!-- ★管理者パネル（正しいパスワードを入れるとここに現れます） -->
+      <div class="admin-panel" id="scenarioAdminPanel" hidden>
+        <div class="admin-panel-header">
+          <h3>📝 シナリオ追加コード作成ツール（管理人専用）</h3>
+          <button type="button" class="admin-close-btn" id="closeAdminBtn">閉じる</button>
+        </div>
+        <p class="admin-note">項目を入れて「コードを生成」を押すと、下のリストに仮追加され、GitHub貼り付け用のHTMLが自動作成されます。</p>
+
+        <form id="scenarioGenForm" class="admin-form">
+          <div class="admin-row">
+            <label>カテゴリー（絞り込み用）
+              <select id="genCategory">
+                <option value="coc6">CoC 6版</option>
+                <option value="coc7">CoC 7版</option>
+                <option value="emoklore">エモクロア</option>
+                <option value="kp">KP（回した卓）</option>
+              </select>
+            </label>
+            <label>表示ラベル（タグ名）
+              <input type="text" id="genTag" value="CoC 6版" placeholder="例：CoC 6版 / KP">
+            </label>
+          </div>
+
+          <div class="admin-row">
+            <label>通過時期
+              <input type="text" id="genDate" placeholder="例：2026.12">
+            </label>
+            <label>結果・エンド
+              <input type="text" id="genResult" placeholder="例：両生還 / 生還 / END-A">
+            </label>
+            <label>生還カラーにする？
+              <select id="genIsSurvive">
+                <option value="true">はい（ピンク強調）</option>
+                <option value="false">いいえ（通常ベージュ）</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="admin-row">
+            <label class="full">シナリオタイトル（必須）
+              <input type="text" id="genTitle" placeholder="シナリオ名を入力" required>
+            </label>
+          </div>
+
+          <div class="admin-row">
+            <label>PC（またはPL ※複数行OK）
+              <textarea id="genPc" rows="3" placeholder="例：&#10;HO1：金 太楼&#10;HO2：ロザリア=アプローズ"></textarea>
+            </label>
+            <label>KP（または備考）
+              <input type="text" id="genKp" placeholder="例：〇〇様">
+            </label>
+          </div>
+
+
+          <div class="admin-row">
+            <label class="full">一言感想・メモ（空欄でもOK）
+              <textarea id="genMemo" rows="2" placeholder="感想や思い出メモなど"></textarea>
+            </label>
+          </div>
+
+          <button type="submit" class="modal-submit">コードを生成してプレビュー追加</button>
+        </form>
+
+        <!-- 生成されたHTMLの出力エリア -->
+        <div class="admin-output-box" id="adminOutputBox" hidden>
+          <div class="admin-output-top">
+            <span>▼ これをコピーして <code>&lt;div class="scenario-list"&gt;</code> のすぐ下に貼り付け</span>
+            <button type="button" class="copy-code-btn" id="copyScenarioCodeBtn">📋 コードをコピー</button>
+          </div>
+          <textarea id="generatedHtmlOutput" class="admin-code-area" rows="8" readonly></textarea>
+        </div>
+      </div>
 
       <!-- システム別絞り込みタブ -->
       <div class="filter-bar">
@@ -39,8 +116,8 @@
         <button type="button" class="filter-btn" data-filter="kp">KP（回した卓）</button>
       </div>
 
-      <!-- シナリオ一覧リスト（コピペで何件でも増やせます） -->
-      <div class="scenario-list">
+      <!-- シナリオ一覧リスト（生成されたコードをこのすぐ下に貼っていきます） -->
+      <div class="scenario-list" id="scenarioList">
         <!-- シナリオ1 -->
         <article class="scenario-item" data-category="coc6">
           <div class="scenario-meta">
@@ -55,42 +132,27 @@
           </div>
           <p class="scenario-memo">一言感想や思い出メモなどを記載します（ネタバレなし）。</p>
         </article>
-
-        <!-- シナリオ2 -->
-        <article class="scenario-item" data-category="coc6">
-          <div class="scenario-meta">
-            <span class="hub-tag">CoC 6版</span>
-            <span class="scenario-date">2026.03</span>
-            <span class="scenario-result survive">生還</span>
-          </div>
-          <h3 class="scenario-title">2つ目の通過シナリオタイトル</h3>
-          <div class="scenario-details">
-            <span><strong>PC：</strong>ロザリア=アプローズ</span>
-            <span><strong>KP：</strong>〇〇様</span>
-          </div>
-          <p class="scenario-memo">ここに感想メモを書きます。ふせったー等に飛ぶリンクを貼ることもできます。</p>
-        </article>
-
-        <!-- シナリオ3（KP卓の例） -->
-        <article class="scenario-item" data-category="kp">
-          <div class="scenario-meta">
-            <span class="hub-tag">KP / CoC 6版</span>
-            <span class="scenario-date">2026.01</span>
-            <span class="scenario-result">END-A</span>
-          </div>
-          <h3 class="scenario-title">KPとして回したシナリオタイトル</h3>
-          <div class="scenario-details">
-            <span><strong>PL：</strong>〇〇様、〇〇様</span>
-          </div>
-          <p class="scenario-memo">お部屋自作・KP担当卓の記録など。</p>
-        </article>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>&copy; 2026 TSUSEchan</p>
+    <p>&copy; 2026 KAWASAKi</p>
   </footer>
+
+  <!-- パスワード入力モーダル -->
+  <div class="modal-overlay" id="passwordModal" aria-hidden="true">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="閉じる">&times;</button>
+      <h3 class="modal-title">ADMIN ACCESS</h3>
+      <p class="modal-text">管理者パスワードを入力してください。</p>
+      <form id="passwordForm">
+        <input type="password" id="passwordInput" class="modal-input" placeholder="パスワードを入力" autocomplete="off" required>
+        <p class="modal-error" id="modalError"></p>
+        <button type="submit" class="modal-submit">ログイン</button>
+      </form>
+    </div>
+  </div>
 
   <script src="script.js"></script>
 </body>

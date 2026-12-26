@@ -29,29 +29,15 @@
 body {
   position: relative;
   font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-  background-color: #efecec; /* ← 薄いウォームグレーに変更（白い帯もしっかり見えます） */
+  background-color: #efecec; /* 今の薄いウォームグレー */
+  /* ★追加：一番後ろに薄めの細い方眼グリッドを重ねる */
+  background-image:
+    linear-gradient(to right, rgba(129, 50, 47, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(129, 50, 47, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px; /* グリッド1マスの大きさ */
   color: #5a2320;
   line-height: 1.7;
   overflow-x: hidden;
-}
-
-
-/* スクロールで定期的に通過する水平の白い帯 */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  background: repeating-linear-gradient(180deg,
-      transparent 0px,
-      transparent 420px,
-      #ffffff 420px,
-      #ffffff 540px,
-      transparent 540px,
-      transparent 620px);
-  background-position: 0 var(--scroll-band-y, 0px);
-  will-change: background-position;
 }
 
 /* ぐにゃっと動く背景グリッド用Canvas */
@@ -1075,4 +1061,223 @@ img {
   -webkit-user-select: none;   /* 画像の選択を禁止 */
   user-select: none;
   -webkit-user-drag: none;     /* Safari/Chromeでの画像ドラッグ持ち出しを禁止 */
+}
+
+/* ★スマホで「真の姿のプロフィール」が解除前に見えてしまう不具合を修正 */
+.chara-profile[hidden] {
+  display: none !important;
+}
+
+/* ★管理人用隠しボタン＆シナリオコード生成パネル */
+.section-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px dashed #D7B190;
+  padding-bottom: 8px;
+  margin-bottom: 20px;
+}
+
+.section-header-row .section-title {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.admin-open-btn {
+  background: none;
+  border: none;
+  font-size: 1rem;
+  opacity: 0.35; /* 普段は目立たないように薄く表示 */
+  cursor: pointer;
+  padding: 4px 8px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.admin-open-btn:hover {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+.admin-panel {
+  background: #fff8f6;
+  border: 4px double #81322F;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 28px;
+}
+
+.admin-panel[hidden] {
+  display: none !important;
+}
+
+.admin-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.admin-panel-header h3 {
+  font-family: "Oshigo", sans-serif;
+  font-size: 1.1rem;
+  color: #81322F;
+}
+
+.admin-close-btn {
+  background: #FFD4CE;
+  color: #81322F;
+  border: none;
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.admin-note {
+  font-size: 0.84rem;
+  color: #7a4946;
+  margin-bottom: 16px;
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-row label {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.82rem;
+  font-weight: bold;
+  color: #81322F;
+  gap: 4px;
+}
+
+.admin-row label.full {
+  flex-basis: 100%;
+}
+
+.admin-form input,
+.admin-form select,
+.admin-form textarea {
+  padding: 9px 12px;
+  border: 1.5px solid #D7B190;
+  border-radius: 8px;
+  background: #fff;
+  color: #5a2320;
+  font-size: 16px; /* スマホズーム防止 */
+  font-family: inherit;
+}
+
+.admin-output-box {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed #D7B190;
+}
+
+.admin-output-box[hidden] {
+  display: none !important;
+}
+
+.admin-output-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.84rem;
+  font-weight: bold;
+  color: #81322F;
+}
+
+.copy-code-btn {
+  background: #81322F;
+  color: #fffaf8;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.copy-code-btn:hover {
+  opacity: 0.9;
+}
+
+.admin-code-area {
+  width: 100%;
+  font-family: monospace;
+  font-size: 0.82rem;
+  padding: 10px;
+  border: 1.5px solid #D7B190;
+  border-radius: 8px;
+  background: #fdf9f7;
+  color: #4f1d1b;
+}
+
+/* ★管理者パネルの見出しを通常のゴシックフォントに戻す */
+.admin-panel-header h3 {
+  font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif !important;
+}
+
+/* ★PC・PL欄の改行をそのまま画面に反映させる */
+.scenario-details span {
+  white-space: pre-line;
+}
+
+/* ★絞り込みボタンとタグに「ふてほど丸ゴシック」を適用 */
+.filter-btn {
+  font-family: "Futehodo", sans-serif !important;
+  background: #fffaf8;
+  color: #81322F;
+  border: 1.5px solid #D7B190;
+  border-radius: 8px;
+  padding: 7px 16px;
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  box-shadow: 0 2px 6px rgba(129, 50, 47, 0.08);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+  background: #FFD4CE;
+  border-color: #81322F;
+  transform: translateY(-1px);
+}
+
+.filter-btn.active {
+  background: linear-gradient(135deg, #81322F 0%, #9e423e 100%);
+  color: #FFD4CE;
+  border-color: #81322F;
+  box-shadow: 0 3px 10px rgba(129, 50, 47, 0.25);
+}
+
+/* カテゴリータグも同じ「ふてほど丸ゴシック＋丸みのある長方形」に統一 */
+.hub-tag {
+  font-family: "Futehodo", sans-serif !important;
+  border-radius: 6px;
+  background: #D7B190;
+  color: #5a2320;
+}
+
+/* 小さなカテゴリータグも同じ「丸みのある長方形」に統一 */
+.hub-tag {
+  font-family: "Oshigo", sans-serif;
+  border-radius: 6px;
+  background: #D7B190;
+  color: #5a2320;
 }

@@ -401,42 +401,41 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==============================
-  // 8. ミニキャラをページ全体のいろんな場所にランダム配置
+  // 8. ミニキャラをページ全体のいろんな場所にランダム配置（スマホ完全対応）
   // ==============================
   const miniCharas = document.querySelectorAll('.mini-chara');
 
   if (miniCharas.length > 0) {
-    // まずすべてのミニキャラをカード枠内から出して、ページ全体（body）直下へ移動する
     miniCharas.forEach(mini => {
       document.body.appendChild(mini);
     });
 
     function scatterMiniCharas() {
       const pageWidth = document.documentElement.clientWidth;
-      // ページ全体の高さ（ヘッダーやスライドショーより下〜フッターの手前まで）
+      const isMobile = pageWidth <= 768;
       const docHeight = Math.max(
         document.body.scrollHeight,
         document.documentElement.scrollHeight
       );
-      const minTop = 320; // ヘッダーやスライドショーと被らない開始位置
-      const maxTop = Math.max(minTop + 200, docHeight - 220);
-
-      // 配置済みの座標を記録して、ミニキャラ同士が重なりすぎないようにする
+      const minTop = isMobile ? 260 : 320;
+      const maxTop = Math.max(minTop + 200, docHeight - 180);
       const placedPositions = [];
 
+      // スマホでは画面が狭いので、キャラ同士の最小距離を少し縮めて散らばりやすくする
+      const minDistance = isMobile ? 115 : 160;
+
       miniCharas.forEach((mini) => {
-        const miniWidth = pageWidth <= 768 ? 95 : 150;
+        const miniWidth = isMobile ? 90 : 150;
         let randomX = 0;
         let randomY = 0;
         let attempts = 0;
 
-        // 他のミニキャラと近すぎない位置を最大15回まで探す
         do {
-          // 縦位置：ページの上から下までの間でランダム
+          // 縦位置：ページの上から下までの間で完全ランダム
           randomY = minTop + Math.random() * (maxTop - minTop);
 
           if (pageWidth > 1060) {
-            // PC（画面が広いとき）：中央のカード（幅960px）の「左側余白」か「右側余白」のどちらかにランダム配置
+            // PC（画面が広いとき）：中央のカードの左右余白にランダム配置
             const sideMargin = (pageWidth - 960) / 2;
             const isLeft = Math.random() < 0.5;
             if (isLeft) {
@@ -445,39 +444,45 @@ document.addEventListener('DOMContentLoaded', () => {
               const rightStart = pageWidth - sideMargin - miniWidth * 0.4;
               randomX = Math.min(pageWidth - miniWidth - 10, rightStart + Math.random() * Math.max(10, sideMargin - miniWidth * 0.6));
             }
+          } else if (isMobile) {
+            // ★スマホ：左端・中央寄り・右端など、画面横幅のいろんな位置（5px 〜 画面幅 - ミニキャラ幅 - 5px）から完全ランダム！
+            const maxRight = Math.max(10, pageWidth - miniWidth - 5);
+            randomX = 5 + Math.random() * (maxRight - 5);
           } else {
-            // タブレット・スマホ（画面が狭いとき）：左端（0〜20px）か右端（画面幅 - ミニキャラ幅 - 20px）のどちらかにランダム配置
+            // タブレット幅：左右の端にランダム配置
             const isLeft = Math.random() < 0.5;
-            if (isLeft) {
-              randomX = Math.random() * 15;
-            } else {
-              randomX = pageWidth - miniWidth - (Math.random() * 15);
-            }
+            randomX = isLeft ? Math.random() * 15 : pageWidth - miniWidth - (Math.random() * 15);
           }
 
           attempts++;
         } while (
-          attempts < 15 &&
-          placedPositions.some(pos => Math.hypot(pos.x - randomX, pos.y - randomY) < 160)
+          attempts < 20 &&
+          placedPositions.some(pos => Math.hypot(pos.x - randomX, pos.y - randomY) < minDistance)
         );
 
         placedPositions.push({ x: randomX, y: randomY });
 
-        // 計算した位置とランダムな跳ねタイミングを適用
-        mini.style.left = `${Math.round(randomX)}px`;
-        mini.style.top = `${Math.round(randomY)}px`;
+        mini.style.left = Math.round(randomX) + 'px';
+        mini.style.top = Math.round(randomY) + 'px';
         mini.style.right = 'auto';
         mini.style.bottom = 'auto';
         mini.style.margin = '0';
-        mini.style.animationDelay = `${(Math.random() * 1.5).toFixed(2)}s`;
+        mini.style.animationDelay = (Math.random() * 1.5).toFixed(2) + 's';
       });
     }
 
-    // 画像がすべて読み込まれてページの高さが確定してから散りばめる
     window.addEventListener('load', scatterMiniCharas);
-    // 画面サイズが変わったときも再配置
-    window.addEventListener('resize', scatterMiniCharas);
+    // スマホではスクロール時にアドレスバーが出入りして resize が勝手に発火することがあるため、横幅が変わったときだけ再配置する
+    let lastWidth = document.documentElement.clientWidth;
+    window.addEventListener('resize', () => {
+      const currentWidth = document.documentElement.clientWidth;
+      if (currentWidth !== lastWidth) {
+        lastWidth = currentWidth;
+        scatterMiniCharas();
+      }
+    });
   }
+
   // ==============================
   // 9. ミニキャラにカーソル合わせ・タップでセリフ吹き出し表示（なちょ強調対応）
   // ==============================
@@ -545,5 +550,139 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
     }
   });
+  // ==============================
+  // 11. 通過シナリオ管理者パネル＆HTMLコード自動生成
+  // ==============================
+  const openAdminBtn = document.getElementById('openAdminBtn');
+  const closeAdminBtn = document.getElementById('closeAdminBtn');
+  const adminPanel = document.getElementById('scenarioAdminPanel');
+  const genForm = document.getElementById('scenarioGenForm');
+  const outputBox = document.getElementById('adminOutputBox');
+  const codeOutput = document.getElementById('generatedHtmlOutput');
+  const copyCodeBtn = document.getElementById('copyScenarioCodeBtn');
+  const scenarioListEl = document.getElementById('scenarioList');
+  const genCategorySelect = document.getElementById('genCategory');
+  const genTagInput = document.getElementById('genTag');
+
+  if (openAdminBtn && adminPanel) {
+    // 🔑ボタンを押したら既存のパスワードモーダルを開く
+    openAdminBtn.addEventListener('click', () => {
+      const pwModal = document.getElementById('passwordModal');
+      const pwInput = document.getElementById('passwordInput');
+      const pwError = document.getElementById('modalError');
+      const pwForm = document.getElementById('passwordForm');
+
+      if (!pwModal || !pwForm) return;
+      pwInput.value = '';
+      pwError.textContent = '';
+      pwModal.classList.add('is-open');
+      pwModal.setAttribute('aria-hidden', 'false');
+      setTimeout(() => pwInput.focus(), 100);
+
+      // 管理者ログイン用の一時判定
+      const adminSubmitHandler = (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (pwInput.value.trim() === openAdminBtn.dataset.password) {
+          pwModal.classList.remove('is-open');
+          pwModal.setAttribute('aria-hidden', 'true');
+          adminPanel.hidden = false;
+          pwForm.removeEventListener('submit', adminSubmitHandler, true);
+        } else {
+          pwError.textContent = 'パスワードが違います。';
+          pwInput.value = '';
+          pwInput.focus();
+        }
+      };
+
+      pwForm.addEventListener('submit', adminSubmitHandler, true);
+    });
+
+    if (closeAdminBtn) {
+      closeAdminBtn.addEventListener('click', () => {
+        adminPanel.hidden = true;
+      });
+    }
+
+    // カテゴリー変更時にタグ名の初期値も自動で合わせる
+    if (genCategorySelect && genTagInput) {
+      genCategorySelect.addEventListener('change', () => {
+        const map = {
+          coc6: 'CoC 6版',
+          coc7: 'CoC 7版',
+          emoklore: 'エモクロア',
+          kp: 'KP / CoC 6版'
+        };
+        genTagInput.value = map[genCategorySelect.value] || '';
+      });
+    }
+
+    // HTMLエスケープ用（記号入力による崩れ防止）
+    const esc = (str) => str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // フォーム送信でHTMLコード生成＋画面にプレビュー追加
+    if (genForm) {
+      genForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cat = document.getElementById('genCategory').value;
+        const tag = esc(document.getElementById('genTag').value.trim());
+        const date = esc(document.getElementById('genDate').value.trim());
+        const result = esc(document.getElementById('genResult').value.trim());
+        const isSurvive = document.getElementById('genIsSurvive').value === 'true';
+        const title = esc(document.getElementById('genTitle').value.trim());
+        const pc = esc(document.getElementById('genPc').value.trim());
+        const kp = esc(document.getElementById('genKp').value.trim());
+        const memo = esc(document.getElementById('genMemo').value.trim());
+
+        const isKp = cat === 'kp';
+        const pcLabel = isKp ? 'PL：' : 'PC：';
+        const kpLabel = isKp ? '備考：' : 'KP：';
+
+        let html = `        <article class="scenario-item" data-category="${cat}">\n`;
+        html += `          <div class="scenario-meta">\n`;
+        if (tag) html += `            <span class="hub-tag">${tag}</span>\n`;
+        if (date) html += `            <span class="scenario-date">${date}</span>\n`;
+        if (result) html += `            <span class="scenario-result${isSurvive ? ' survive' : ''}">${result}</span>\n`;
+        html += `          </div>\n`;
+        html += `          <h3 class="scenario-title">${title}</h3>\n`;
+        if (pc || kp) {
+          html += `          <div class="scenario-details">\n`;
+          if (pc) {
+            const pcText = pc.includes('\n') ? `\n${pc}` : pc;
+            html += `            <span><strong>${pcLabel}</strong>${pcText}</span>\n`;
+          }
+          if (kp) html += `            <span><strong>${kpLabel}</strong>${kp}</span>\n`;
+          html += `          </div>\n`;
+        }
+
+        if (memo) {
+          html += `          <p class="scenario-memo">${memo}</p>\n`;
+        }
+        html += `        </article>`;
+
+        // コード欄に表示
+        codeOutput.value = html;
+        outputBox.hidden = false;
+
+        // 画面上のリスト一番上にも仮追加して見た目を確認できるようにする
+        if (scenarioListEl) {
+          scenarioListEl.insertAdjacentHTML('afterbegin', html);
+        }
+      });
+    }
+
+    // ワンタップコピーボタン
+    if (copyCodeBtn && codeOutput) {
+      copyCodeBtn.addEventListener('click', () => {
+        codeOutput.select();
+        navigator.clipboard.writeText(codeOutput.value).then(() => {
+          const originalText = copyCodeBtn.textContent;
+          copyCodeBtn.textContent = '✅ コピーしました！';
+          setTimeout(() => { copyCodeBtn.textContent = originalText; }, 2000);
+        });
+      });
+    }
+  }
+
 
 });
