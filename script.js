@@ -1291,6 +1291,105 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
+  // ==============================
+  // 14. 探索者画像のGitHub直接アップロード機能（前半）
+  // ==============================
+  async function uploadImageToGitHub(file, statusEl, targetInput) {
+    const token = typeof getGithubToken === 'function' ? getGithubToken() : localStorage.getItem('misyte_gh_token');
+    if (!token) {
+      alert('先にGitHubトークンを設定してください。');
+      return;
+    }
+
+    const fileName = file.name;
+    if (statusEl) statusEl.textContent = '⏳ 画像をアップロード中...';
+
+    try {
+      const base64Data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = reader.result.toString();
+          resolve(res.split(',')[1]);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const apiUrl = ['https:/', 'https://github.com', 'repos', 'wawonwaunti-boop', 'misyte', 'contents', encodeURIComponent(fileName)].join('/');
+      const headers = {
+        'Authorization': 'Bearer ' + token,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      };
+
+      // 同名ファイルが既にある場合はshaを取得して上書き対応
+      let sha = undefined;
+      const checkRes = await fetch(apiUrl + '?ref=main', { headers, cache: 'no-store' });
+      if (checkRes.ok) {
+        const existing = await checkRes.json();
+        sha = existing.sha;
+      }
+
+      const bodyObj = {
+        message: 'Upload image ' + fileName + ' via site admin',
+        content: base64Data,
+        branch: 'main'
+      };
+      if (sha) bodyObj.sha = sha;
+
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyObj)
+      });
+
+      if (!putRes.ok) throw new Error('アップロード失敗 (' + putRes.status + ')');
+
+      targetInput.value = fileName;
+      if (statusEl) statusEl.textContent = '✅ アップロード完了！（' + fileName + '）';
+    } catch (err) {
+      console.error(err);
+      if (statusEl) statusEl.textContent = '❌ 失敗：' + err.message;
+      alert('画像アップロードに失敗しました：\n' + err.message);
+    }
+  }
+  // ==============================
+  // 14. 探索者画像のGitHub直接アップロード機能（後半：ボタン設置）
+  // ==============================
+  ['cGenImg', 'cGenMini', 'cGenTrueImg', 'cGenTrueMini'].forEach(inputId => {
+    const targetInput = document.getElementById(inputId);
+    if (!targetInput) return;
+
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-top: 6px; display: flex; flex-direction: column; gap: 4px;';
+
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.style.display = 'none';
+
+    const uploadBtn = document.createElement('button');
+    uploadBtn.type = 'button';
+    uploadBtn.textContent = '📁 端末から画像を選んでアップロード';
+    uploadBtn.style.cssText = 'padding: 6px 10px; font-size: 0.78rem; font-weight: bold; border-radius: 6px; border: 1.5px solid #81322F; background: #fffaf8; color: #81322F; cursor: pointer; align-self: flex-start;';
+
+    const statusSpan = document.createElement('span');
+    statusSpan.style.cssText = 'font-size: 0.75rem; font-weight: bold; color: #81322F;';
+
+    uploadBtn.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files && fileInput.files[0]) {
+        uploadImageToGitHub(fileInput.files[0], statusSpan, targetInput);
+        fileInput.value = '';
+      }
+    });
+
+    box.appendChild(fileInput);
+    box.appendChild(uploadBtn);
+    box.appendChild(statusSpan);
+    targetInput.insertAdjacentElement('afterend', box);
+  });
 
 
 });
