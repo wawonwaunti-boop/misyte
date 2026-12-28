@@ -29,12 +29,14 @@
 body {
   position: relative;
   font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-  background-color: #efecec; /* 今の薄いウォームグレー */
+  background-color: #efecec;
+  /* 今の薄いウォームグレー */
   /* ★追加：一番後ろに薄めの細い方眼グリッドを重ねる */
   background-image:
     linear-gradient(to right, rgba(129, 50, 47, 0.08) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(129, 50, 47, 0.08) 1px, transparent 1px);
-  background-size: 32px 32px; /* グリッド1マスの大きさ */
+  background-size: 32px 32px;
+  /* グリッド1マスの大きさ */
   color: #5a2320;
   line-height: 1.7;
   overflow-x: hidden;
@@ -222,10 +224,39 @@ body {
   transition: none;
 }
 
-/* CLICK TO UNLOCK バッジを非表示 */
+/* ★真の姿があるキャラのカードにだけ表示される鍵ボタン */
 .secret-badge {
-  display: none !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  position: absolute;
+  bottom: 14px;
+  right: 18px;
+  background: #81322F;
+  color: #FFD4CE;
+  font-size: 0.78rem;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #D7B190;
+  box-shadow: 0 3px 10px rgba(129, 50, 47, 0.25);
+  cursor: pointer;
+  z-index: 20;
+  transition: transform 0.2s ease, background 0.2s ease;
 }
+
+.secret-badge:hover {
+  transform: scale(1.05);
+  background: #a34b46;
+}
+
+/* 解除済みのときは「表の姿に戻す」表示にする */
+.chara-card.is-unlocked .secret-badge {
+  background: #fffaf8;
+  color: #81322F;
+}
+
 
 .chara-image {
   flex: 1;
@@ -577,22 +608,30 @@ body {
   margin-top: 4px;
 }
 
-/* パスワード入力モーダル */
+/* パスワード入力モーダル（キャラカード1枚分の枠内にピッタリ重なる） */
 .modal-overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  background: rgba(64, 20, 18, 0.6);
+  border-radius: 16px;
+  background: rgba(64, 20, 18, 0.72);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
-  z-index: 1000;
+  z-index: 100;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.3s ease, visibility 0.3s ease;
 }
+
+body > .modal-overlay {
+  position: fixed;
+  border-radius: 0;
+}
+
+
 
 .modal-overlay.is-open {
   opacity: 1;
@@ -893,8 +932,10 @@ body {
   background: #fffaf8;
   color: #81322F;
   border: 2px solid #D7B190;
-  border-radius: 50%; /* 完全な楕円形にする */
-  padding: 12px 24px; /* 楕円のカーブに文字が被らないよう左右にゆとりを持たせる */
+  border-radius: 50%;
+  /* 完全な楕円形にする */
+  padding: 12px 24px;
+  /* 楕円のカーブに文字が被らないよう左右にゆとりを持たせる */
   font-family: "Tenhamasen", sans-serif;
   font-size: 0.85rem;
   font-weight: bold;
@@ -946,19 +987,18 @@ body {
 .mini-speech-bubble.is-shout {
   border-radius: 0;
   border: none;
-  background: #81322F; /* マルーン（紅海老茶）の濃い背景で叫び感を強調 */
+  background: #81322F;
+  /* マルーン（紅海老茶）の濃い背景で叫び感を強調 */
   color: #fffaf8;
   font-size: 0.98rem;
   letter-spacing: 0.05em;
   padding: 20px 28px;
   filter: drop-shadow(0 5px 12px rgba(129, 50, 47, 0.35));
   /* トゲトゲの強調吹き出し形状（polygonでギザギザを作成） */
-  clip-path: polygon(
-    50% 0%, 61% 14%, 76% 4%, 79% 20%, 96% 17%, 90% 34%, 100% 48%,
-    89% 61%, 97% 78%, 80% 79%, 76% 95%, 61% 85%, 50% 100%,
-    39% 85%, 24% 95%, 20% 79%, 3% 78%, 11% 61%, 0% 48%,
-    10% 34%, 4% 17%, 21% 20%, 24% 4%, 39% 14%
-  );
+  clip-path: polygon(50% 0%, 61% 14%, 76% 4%, 79% 20%, 96% 17%, 90% 34%, 100% 48%,
+      89% 61%, 97% 78%, 80% 79%, 76% 95%, 61% 85%, 50% 100%,
+      39% 85%, 24% 95%, 20% 79%, 3% 78%, 11% 61%, 0% 48%,
+      10% 34%, 4% 17%, 21% 20%, 24% 4%, 39% 14%);
 }
 
 /* 強調吹き出しのときは楕円用の丸粒しっぽを消す */
@@ -976,6 +1016,7 @@ body {
   0% {
     transform: translate(-50%, -112%) scale(1.03) rotate(-1.5deg);
   }
+
   100% {
     transform: translate(-50%, -115%) scale(1.06) rotate(1.5deg);
   }
@@ -1004,7 +1045,8 @@ body {
 
   .about-body {
     width: 100%;
-    min-width: 0; /* Flexアイテムが文字幅で横に広がるのを防ぐ */
+    min-width: 0;
+    /* Flexアイテムが文字幅で横に広がるのを防ぐ */
   }
 
   .about-icon img {
@@ -1057,10 +1099,13 @@ body {
 
 /* ★画像の長押し保存・ドラッグ保存を抑止する設定 */
 img {
-  -webkit-touch-callout: none; /* iPhone/iPadの長押し「画像を保存」メニューを禁止 */
-  -webkit-user-select: none;   /* 画像の選択を禁止 */
+  -webkit-touch-callout: none;
+  /* iPhone/iPadの長押し「画像を保存」メニューを禁止 */
+  -webkit-user-select: none;
+  /* 画像の選択を禁止 */
   user-select: none;
-  -webkit-user-drag: none;     /* Safari/Chromeでの画像ドラッグ持ち出しを禁止 */
+  -webkit-user-drag: none;
+  /* Safari/Chromeでの画像ドラッグ持ち出しを禁止 */
 }
 
 /* ★スマホで「真の姿のプロフィール」が解除前に見えてしまう不具合を修正 */
@@ -1088,7 +1133,8 @@ img {
   background: none;
   border: none;
   font-size: 1rem;
-  opacity: 0.35; /* 普段は目立たないように薄く表示 */
+  opacity: 0.35;
+  /* 普段は目立たないように薄く表示 */
   cursor: pointer;
   padding: 4px 8px;
   transition: opacity 0.2s ease, transform 0.2s ease;
@@ -1176,7 +1222,8 @@ img {
   border-radius: 8px;
   background: #fff;
   color: #5a2320;
-  font-size: 16px; /* スマホズーム防止 */
+  font-size: 16px;
+  /* スマホズーム防止 */
   font-family: inherit;
 }
 
@@ -1286,6 +1333,7 @@ img {
 .scenario-item[hidden] {
   display: none !important;
 }
+
 /* ★探索者ページの管理人ボタン配置 */
 .chara-admin-bar {
   display: flex;

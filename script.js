@@ -115,8 +115,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+
   // キャラカード全体の鍵処理
   function handleCardActivate(card) {
+    if (document.body.classList.contains('is-admin-mode')) return;
     if (card.dataset.isFlipping === 'true') return;
     if (card.dataset.unlocked === 'true') {
       flipCardToMode(card, !card.classList.contains('is-unlocked'));
@@ -124,8 +126,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     activeInlineBtn = null;
     activeCard = card;
+    card.appendChild(modal); // ★押したキャラカードの中にPW画面を移動！
     openPasswordModal();
   }
+
 
   secretCards.forEach(card => {
     const imgEl = card.querySelector('.js-chara-img');
@@ -142,32 +146,14 @@ document.addEventListener('DOMContentLoaded', () => {
     card.dataset.normalSubname = subnameEl ? subnameEl.textContent : '';
     card.dataset.normalDesc = descEl ? descEl.innerHTML : '';
 
-    let touchStartX = 0, touchStartY = 0, handledByTouch = false;
+    const badgeBtn = card.querySelector('.secret-badge');
+    if (badgeBtn) {
+      badgeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleCardActivate(card);
+      });
+    }
 
-    card.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-
-    card.addEventListener('touchend', (e) => {
-      if (e.changedTouches.length === 1) {
-        const dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
-        const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
-        if (dx < 10 && dy < 10) {
-          handledByTouch = true;
-          handleCardActivate(card);
-        }
-      }
-    });
-
-    card.addEventListener('click', () => {
-      if (handledByTouch) { handledByTouch = false; return; }
-      const sel = window.getSelection();
-      if (sel && sel.toString().length > 0) return;
-      handleCardActivate(card);
-    });
   });
 
   function flipCardToMode(card, showTrueForm) {
@@ -570,7 +556,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (statusEl) statusEl.textContent = '⏳ GitHubに送信中...';
 
-    const baseUrl = 'https://github.com' + GH_OWNER + '/' + GH_REPO + '/contents/' + filePath;
+    const baseUrl = ['https:/', 'https://github.com', 'repos', GH_OWNER, GH_REPO, 'contents', filePath].join('/');
+
     const headers = {
       'Authorization': 'Bearer ' + token,
       'Accept': 'application/vnd.github+json',
