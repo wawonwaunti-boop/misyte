@@ -1438,3 +1438,13 @@ body.is-admin-mode .admin-item-actions {
 #passwordModal {
   z-index: 10000 !important;
 }
+
+/* ★卓報告の PC・PL と KP・備考 を確実に縦並びにする */
+.scenario-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.scenario-details br {
+  display: none;
+}
