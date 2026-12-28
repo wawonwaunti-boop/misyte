@@ -354,13 +354,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', initGrid);
   }
 
-  // ==============================
-  // 5. スクロール連動で白い帯が定期的に通過
-  // ==============================
-  window.addEventListener('scroll', () => {
-    const moveY = (window.scrollY * 0.7) % 620;
-    document.body.style.setProperty('--scroll-band-y', moveY + 'px');
-  }, { passive: true });
 
   // ==============================
   // 6. ココフォリア部屋スクショの拡大表示（ライトボックス）
@@ -399,6 +392,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.key === 'Escape' && lightbox.classList.contains('is-open')) closeLightbox();
     });
   }
+
 
   // ==============================
   // 8. ミニキャラをページ全体のいろんな場所にランダム配置（スマホ完全対応）
@@ -537,21 +531,123 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
   // ==============================
-  // 10. 画像の右クリック保存・ドラッグ保存をブロック
+  // 8.5 ミニキャラと親キャラカードの紐づけ記憶
   // ==============================
-  document.addEventListener('contextmenu', (e) => {
-    if (e.target.tagName === 'IMG') {
-      e.preventDefault();
+  document.querySelectorAll('.chara-card').forEach((card, idx) => {
+    const uid = 'chara-uid-' + idx;
+    card.dataset.charaUid = uid;
+    const mini = card.querySelector('.mini-chara');
+    if (mini) {
+      mini.dataset.ownerUid = uid;
     }
   });
 
-  document.addEventListener('dragstart', (e) => {
-    if (e.target.tagName === 'IMG') {
-      e.preventDefault();
-    }
-  });
   // ==============================
-  // 11. 通過シナリオ管理者パネル＆HTMLコード自動生成
+  // 10.5 GitHub API 自動更新エンジン
+  // ==============================
+  const GH_OWNER = 'wawonwaunti-boop';
+  const GH_REPO = 'misyte';
+  const GH_BRANCH = 'main';
+
+  function getGithubToken() {
+    let token = localStorage.getItem('misyte_gh_token');
+    if (!token) {
+      token = prompt('初回設定：GitHubトークン（github_pat_...）を貼り付けてください。\n※お使いのブラウザだけに保存されます。');
+      if (token && token.trim()) {
+        localStorage.setItem('misyte_gh_token', token.trim());
+        token = token.trim();
+      }
+    }
+    return token;
+  }
+
+  async function pushSectionToGitHub(filePath, startMarker, endMarker, newInnerHtml, statusEl) {
+    const token = getGithubToken();
+    if (!token) {
+      alert('トークンが未入力のため保存を中止しました。');
+      return;
+    }
+
+    if (statusEl) statusEl.textContent = '⏳ GitHubに送信中...';
+
+    const baseUrl = 'https://github.com' + GH_OWNER + '/' + GH_REPO + '/contents/' + filePath;
+    const headers = {
+      'Authorization': 'Bearer ' + token,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+
+    try {
+      const getRes = await fetch(baseUrl + '?ref=' + GH_BRANCH, { headers, cache: 'no-store' });
+      if (!getRes.ok) {
+        if (getRes.status === 401 || getRes.status === 403) {
+          localStorage.removeItem('misyte_gh_token');
+          throw new Error('トークンが無効または期限切れです。もう一度押して入れ直してください。');
+        }
+        throw new Error('ファイル取得エラー (' + getRes.status + ')');
+      }
+
+      const fileData = await getRes.json();
+      const binaryStr = atob(fileData.content.replace(/\n/g, ''));
+      const bytes = Uint8Array.from(binaryStr, c => c.charCodeAt(0));
+      const currentHtml = new TextDecoder().decode(bytes);
+
+      const startIdx = currentHtml.indexOf(startMarker);
+      const endIdx = currentHtml.indexOf(endMarker);
+      if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) {
+        throw new Error(filePath + ' に目印コメントが見つかりません。');
+      }
+
+      const updatedHtml =
+        currentHtml.slice(0, startIdx + startMarker.length) +
+        '\n' + newInnerHtml + '\n    ' +
+        currentHtml.slice(endIdx);
+
+      const encodedBytes = new TextEncoder().encode(updatedHtml);
+      let updatedBinary = '';
+      for (let i = 0; i < encodedBytes.length; i++) {
+        updatedBinary += String.fromCharCode(encodedBytes[i]);
+      }
+
+      const putRes = await fetch(baseUrl, {
+        method: 'PUT',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: 'Update ' + filePath + ' via site admin',
+          content: btoa(updatedBinary),
+          sha: fileData.sha,
+          branch: GH_BRANCH
+        })
+      });
+
+      if (!putRes.ok) throw new Error('保存エラー (' + putRes.status + ')');
+      if (statusEl) statusEl.textContent = '✅ 保存完了！約30秒〜1分で公開サイトに反映されます！';
+    } catch (err) {
+      console.error(err);
+      if (statusEl) statusEl.textContent = '❌ エラー：' + err.message;
+      alert('保存に失敗しました：\n' + err.message);
+    }
+  }
+
+  function injectDirectSaveButton(outputBoxEl, onSaveClick) {
+    if (!outputBoxEl || outputBoxEl.querySelector('.gh-direct-save-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'gh-direct-save-wrap';
+    wrap.style.cssText = 'margin-top: 12px; padding-top: 12px; border-top: 1px dashed #ba8a66;';
+    wrap.innerHTML =
+      '<button type="button" class="gh-save-btn" style="width:100%; padding:12px; font-weight:bold; font-size:1rem; border-radius:10px; border:none; background:#81322f; color:#fff; cursor:pointer;">🚀 この内容でサイトに直接反映（GitHubへ自動保存）</button>' +
+      '<p class="gh-save-status" style="margin:8px 0 4px; font-size:0.85rem; font-weight:bold; color:#81322f;"></p>' +
+      '<button type="button" class="gh-reset-token-btn" style="background:none; border:none; color:#7a6252; font-size:0.75rem; text-decoration:underline; cursor:pointer; padding:0;">🔑 GitHubトークンを再設定する</button>';
+    const statusEl = wrap.querySelector('.gh-save-status');
+    wrap.querySelector('.gh-save-btn').addEventListener('click', () => onSaveClick(statusEl));
+    wrap.querySelector('.gh-reset-token-btn').addEventListener('click', () => {
+      localStorage.removeItem('misyte_gh_token');
+      getGithubToken();
+    });
+    outputBoxEl.appendChild(wrap);
+  }
+  // ==============================
+  // 11. 通過シナリオ管理者パネル（前半：編集・削除・出力）
   // ==============================
   const openAdminBtn = document.getElementById('openAdminBtn');
   const closeAdminBtn = document.getElementById('closeAdminBtn');
@@ -564,8 +660,86 @@ document.addEventListener('DOMContentLoaded', () => {
   const genCategorySelect = document.getElementById('genCategory');
   const genTagInput = document.getElementById('genTag');
 
+  let editingScenarioItem = null;
+
+  function attachScenarioAdminControls(item) {
+    if (item.querySelector('.admin-item-actions')) return;
+    item.style.position = 'relative';
+
+    const bar = document.createElement('div');
+    bar.className = 'admin-item-actions';
+    bar.innerHTML =
+      '<button type="button" class="admin-mini-btn edit-btn">✏️ 編集</button>' +
+      '<button type="button" class="admin-mini-btn del-btn">🗑️ 削除</button>';
+
+    bar.querySelector('.del-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const title = item.querySelector('.scenario-title')?.textContent || 'このシナリオ';
+      if (!confirm('「' + title + '」をリストから削除しますか？')) return;
+      if (editingScenarioItem === item) resetScenarioForm();
+      item.remove();
+      exportAllScenariosHtml();
+    });
+
+    bar.querySelector('.edit-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      editingScenarioItem = item;
+      document.getElementById('genCategory').value = item.dataset.category || 'coc6';
+      document.getElementById('genTag').value = item.querySelector('.hub-tag')?.textContent || '';
+      document.getElementById('genDate').value = item.querySelector('.scenario-date')?.textContent || '';
+      const resEl = item.querySelector('.scenario-result');
+      document.getElementById('genResult').value = resEl ? resEl.textContent : '';
+      document.getElementById('genIsSurvive').value = (resEl && resEl.classList.contains('survive')) ? 'true' : 'false';
+      document.getElementById('genTitle').value = item.querySelector('.scenario-title')?.textContent || '';
+
+      const detailSpans = item.querySelectorAll('.scenario-details span');
+      let pcVal = '', kpVal = '';
+      detailSpans.forEach(sp => {
+        const strong = sp.querySelector('strong')?.textContent || '';
+        const text = sp.textContent.replace(strong, '').trim();
+        if (strong.startsWith('PC') || strong.startsWith('PL')) pcVal = text;
+        if (strong.startsWith('KP') || strong.startsWith('備考')) kpVal = text;
+      });
+      document.getElementById('genPc').value = pcVal;
+      document.getElementById('genKp').value = kpVal;
+      document.getElementById('genMemo').value = item.querySelector('.scenario-memo')?.textContent || '';
+
+      const submitBtn = genForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.textContent = '💾 変更を上書きしてプレビュー反映';
+      adminPanel.hidden = false;
+      adminPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    item.appendChild(bar);
+  }
+
+  function resetScenarioForm() {
+    editingScenarioItem = null;
+    if (genForm) genForm.reset();
+    const submitBtn = genForm?.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.textContent = 'コードを生成してプレビュー追加';
+  }
+
+  function exportAllScenariosHtml() {
+    if (!scenarioListEl || !codeOutput || !outputBox) return;
+    const items = Array.from(scenarioListEl.querySelectorAll('.scenario-item'));
+    const htmlList = items.map(item => {
+      const clone = item.cloneNode(true);
+      clone.querySelector('.admin-item-actions')?.remove();
+      clone.removeAttribute('style');
+      clone.hidden = false;
+      return clone.outerHTML;
+    });
+    codeOutput.value = htmlList.join('\n\n');
+    outputBox.hidden = false;
+    injectDirectSaveButton(outputBox, (statusEl) => {
+      pushSectionToGitHub('scenarios.html', '<!-- SCENARIO_LIST_START -->', '<!-- SCENARIO_LIST_END -->', codeOutput.value, statusEl);
+    });
+  }
+  // ==============================
+  // 11. 通過シナリオ管理者パネル（後半：ログイン＆追加）
+  // ==============================
   if (openAdminBtn && adminPanel) {
-    // 🔑ボタンを押したら既存のパスワードモーダルを開く
     openAdminBtn.addEventListener('click', () => {
       const pwModal = document.getElementById('passwordModal');
       const pwInput = document.getElementById('passwordInput');
@@ -579,7 +753,6 @@ document.addEventListener('DOMContentLoaded', () => {
       pwModal.setAttribute('aria-hidden', 'false');
       setTimeout(() => pwInput.focus(), 100);
 
-      // 管理者ログイン用の一時判定
       const adminSubmitHandler = (e) => {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -587,6 +760,9 @@ document.addEventListener('DOMContentLoaded', () => {
           pwModal.classList.remove('is-open');
           pwModal.setAttribute('aria-hidden', 'true');
           adminPanel.hidden = false;
+          document.body.classList.add('is-admin-mode');
+          document.querySelectorAll('.scenario-item').forEach(attachScenarioAdminControls);
+          exportAllScenariosHtml();
           pwForm.removeEventListener('submit', adminSubmitHandler, true);
         } else {
           pwError.textContent = 'パスワードが違います。';
@@ -601,26 +777,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (closeAdminBtn) {
       closeAdminBtn.addEventListener('click', () => {
         adminPanel.hidden = true;
+        document.body.classList.remove('is-admin-mode');
+        resetScenarioForm();
       });
     }
 
-    // カテゴリー変更時にタグ名の初期値も自動で合わせる
     if (genCategorySelect && genTagInput) {
       genCategorySelect.addEventListener('change', () => {
-        const map = {
-          coc6: 'CoC 6版',
-          coc7: 'CoC 7版',
-          emoklore: 'エモクロア',
-          kp: 'KP / CoC 6版'
-        };
+        const map = { coc6: 'CoC 6版', coc7: 'CoC 7版', emoklore: 'エモクロア', kp: 'KP / CoC 6版' };
         genTagInput.value = map[genCategorySelect.value] || '';
       });
     }
 
-    // HTMLエスケープ用（記号入力による崩れ防止）
     const esc = (str) => str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    // フォーム送信でHTMLコード生成＋画面にプレビュー追加
     if (genForm) {
       genForm.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -654,24 +824,28 @@ document.addEventListener('DOMContentLoaded', () => {
           if (kp) html += `            <span><strong>${kpLabel}</strong>${kp}</span>\n`;
           html += `          </div>\n`;
         }
-
         if (memo) {
           html += `          <p class="scenario-memo">${memo}</p>\n`;
         }
         html += `        </article>`;
 
-        // コード欄に表示
-        codeOutput.value = html;
-        outputBox.hidden = false;
+        const temp = document.createElement('div');
+        temp.innerHTML = html.trim();
+        const newEl = temp.firstElementChild;
+        attachScenarioAdminControls(newEl);
 
-        // 画面上のリスト一番上にも仮追加して見た目を確認できるようにする
-        if (scenarioListEl) {
-          scenarioListEl.insertAdjacentHTML('afterbegin', html);
+        if (editingScenarioItem) {
+          editingScenarioItem.replaceWith(newEl);
+          resetScenarioForm();
+        } else if (scenarioListEl) {
+          scenarioListEl.prepend(newEl);
+          genForm.reset();
         }
+
+        exportAllScenariosHtml();
       });
     }
 
-    // ワンタップコピーボタン
     if (copyCodeBtn && codeOutput) {
       copyCodeBtn.addEventListener('click', () => {
         codeOutput.select();
@@ -696,7 +870,6 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.classList.add('active');
 
         const filter = btn.dataset.filter;
-        // ボタンを押すたびに最新のシナリオ一覧を取得（仮追加分も対象にするため）
         const currentItems = document.querySelectorAll('.scenario-item');
 
         currentItems.forEach(item => {
@@ -709,9 +882,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
-
   // ==============================
-  // 12. 探索者追加コード作成ツール（characters.html用）
+  // 12. 探索者管理者パネル（前半：編集・削除・出力）
   // ==============================
   const openCharaAdminBtn = document.getElementById('openCharaAdminBtn');
   const closeCharaAdminBtn = document.getElementById('closeCharaAdminBtn');
@@ -723,6 +895,176 @@ document.addEventListener('DOMContentLoaded', () => {
   const generatedCharaOutput = document.getElementById('generatedCharaOutput');
   const copyCharaCodeBtn = document.getElementById('copyCharaCodeBtn');
 
+  let editingCharaCard = null;
+
+  function attachCharaAdminControls(card) {
+    if (card.querySelector('.admin-item-actions')) return;
+    card.style.position = 'relative';
+
+    const bar = document.createElement('div');
+    bar.className = 'admin-item-actions';
+    bar.innerHTML =
+      '<button type="button" class="admin-mini-btn edit-btn">✏️ 編集</button>' +
+      '<button type="button" class="admin-mini-btn del-btn">🗑️ 削除</button>';
+
+    bar.querySelector('.del-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const name = card.dataset.normalName || card.querySelector('.js-chara-name')?.textContent || 'この探索者';
+      if (!confirm('「' + name + '」を削除しますか？')) return;
+      if (editingCharaCard === card) resetCharaForm();
+      const uid = card.dataset.charaUid;
+      if (uid) {
+        document.querySelector('.mini-chara[data-owner-uid="' + uid + '"]')?.remove();
+      }
+      card.remove();
+      exportAllCharasHtml();
+    });
+
+    bar.querySelector('.edit-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      editingCharaCard = card;
+
+      if (card.classList.contains('is-unlocked') && typeof applyCardData === 'function') {
+        applyCardData(card, false);
+      }
+
+      document.getElementById('cGenReverse').value = card.classList.contains('reverse') ? 'reverse' : 'normal';
+      document.getElementById('cGenImg').value = card.querySelector('.js-chara-img')?.getAttribute('src') || '';
+
+      const uid = card.dataset.charaUid;
+      const miniEl = card.querySelector('.mini-chara') || (uid ? document.querySelector('.mini-chara[data-owner-uid="' + uid + '"]') : null);
+      document.getElementById('cGenMini').value = miniEl ? (miniEl.getAttribute('src') || '') : '';
+      document.getElementById('cGenSpeech').value = miniEl ? (miniEl.dataset.speech || '') : '';
+      const shoutChk = document.getElementById('cGenIsShout');
+      if (shoutChk) shoutChk.checked = miniEl ? (miniEl.dataset.shout === 'true') : false;
+
+      document.getElementById('cGenName').value = card.querySelector('.js-chara-name')?.textContent.trim() || '';
+      document.getElementById('cGenSubname').value = card.querySelector('.js-chara-subname')?.textContent.trim() || '';
+      document.getElementById('cGenCatch').value = card.querySelector('.js-chara-catch')?.textContent.trim() || '';
+
+      const normalDds = card.querySelectorAll('.js-normal-profile dd');
+      document.getElementById('cGenAge').value = normalDds[0]?.textContent.trim() || '';
+      document.getElementById('cGenHeight').value = normalDds[1]?.textContent.trim() || '';
+      document.getElementById('cGenBirth').value = normalDds[2]?.textContent.trim() || '';
+      document.getElementById('cGenLike').value = normalDds[3]?.textContent.trim() || '';
+
+      const descPs = Array.from(card.querySelectorAll('.js-chara-desc p')).map(p => p.textContent.trim());
+      document.getElementById('cGenDesc').value = descPs.join('\n');
+
+      const hasSecret = card.classList.contains('secret-target');
+      if (cGenHasSecret && cGenSecretFields) {
+        cGenHasSecret.checked = hasSecret;
+        cGenSecretFields.hidden = !hasSecret;
+      }
+      if (hasSecret) {
+        document.getElementById('cGenPassword').value = card.dataset.password || '1234';
+        document.getElementById('cGenTrueImg').value = card.dataset.trueImage || '';
+        document.getElementById('cGenTrueMini').value = card.dataset.trueMini || '';
+        document.getElementById('cGenTrueName').value = card.dataset.trueName || '';
+        document.getElementById('cGenTrueSubname').value = card.dataset.trueSubname || '';
+        document.getElementById('cGenTrueCatch').value = card.dataset.trueCatch || '';
+        document.getElementById('cGenTrueDesc').value = card.dataset.trueDesc || '';
+
+        const trueDts = card.querySelectorAll('.js-true-profile dt');
+        const trueDds = card.querySelectorAll('.js-true-profile dd');
+        document.getElementById('cGenTrueP1Label').value = trueDts[0]?.textContent.trim() || '正体';
+        document.getElementById('cGenTrueP1Val').value = trueDds[0]?.textContent.trim() || '';
+        document.getElementById('cGenTrueP2Label').value = trueDts[1]?.textContent.trim() || '能力';
+        document.getElementById('cGenTrueP2Val').value = trueDds[1]?.textContent.trim() || '';
+        document.getElementById('cGenTrueP3Label').value = trueDts[2]?.textContent.trim() || '所属';
+        document.getElementById('cGenTrueP3Val').value = trueDds[2]?.textContent.trim() || '';
+        document.getElementById('cGenTrueP4Label').value = trueDts[3]?.textContent.trim() || '備考';
+        document.getElementById('cGenTrueP4Val').value = trueDds[3]?.textContent.trim() || '';
+      }
+
+      const submitBtn = charaGenForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.textContent = '💾 変更を上書きしてプレビュー反映';
+      charaAdminPanel.hidden = false;
+      charaAdminPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    card.appendChild(bar);
+  }
+
+  function resetCharaForm() {
+    editingCharaCard = null;
+    if (charaGenForm) charaGenForm.reset();
+    if (cGenSecretFields) cGenSecretFields.hidden = true;
+    const submitBtn = charaGenForm?.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.textContent = '探索者コードを生成する';
+  }
+
+  function exportAllCharasHtml() {
+    if (!generatedCharaOutput || !charaOutputBox) return;
+    const cards = Array.from(document.querySelectorAll('.chara-card'));
+    const codeList = cards.map(card => {
+      const clone = card.cloneNode(true);
+      clone.querySelector('.admin-item-actions')?.remove();
+      clone.classList.remove('is-visible', 'is-unlocked', 'is-flipping-out', 'is-flipping-in-ready');
+      clone.removeAttribute('style');
+
+      if (card.dataset.normalImage) {
+        const img = clone.querySelector('.js-chara-img');
+        if (img) img.setAttribute('src', card.dataset.normalImage);
+      }
+      if (card.dataset.normalCatch) {
+        const cEl = clone.querySelector('.js-chara-catch');
+        if (cEl) cEl.textContent = card.dataset.normalCatch;
+      }
+      if (card.dataset.normalName) {
+        const nEl = clone.querySelector('.js-chara-name');
+        if (nEl) nEl.textContent = card.dataset.normalName;
+      }
+      if (card.dataset.normalSubname) {
+        const sEl = clone.querySelector('.js-chara-subname');
+        if (sEl) sEl.textContent = card.dataset.normalSubname;
+      }
+      if (card.dataset.normalDesc) {
+        const dEl = clone.querySelector('.js-chara-desc');
+        if (dEl) dEl.innerHTML = card.dataset.normalDesc;
+      }
+      const nProf = clone.querySelector('.js-normal-profile');
+      const tProf = clone.querySelector('.js-true-profile');
+      if (nProf) nProf.hidden = false;
+      if (tProf) tProf.hidden = true;
+
+      delete clone.dataset.charaUid;
+      delete clone.dataset.normalImage;
+      delete clone.dataset.normalMini;
+      delete clone.dataset.normalCatch;
+      delete clone.dataset.normalName;
+      delete clone.dataset.normalSubname;
+      delete clone.dataset.normalDesc;
+      delete clone.dataset.unlocked;
+      delete clone.dataset.isFlipping;
+
+      if (!clone.querySelector('.mini-chara') && card.dataset.charaUid) {
+        const mini = document.querySelector('.mini-chara[data-owner-uid="' + card.dataset.charaUid + '"]');
+        if (mini) {
+          const miniClone = mini.cloneNode(true);
+          miniClone.removeAttribute('style');
+          delete miniClone.dataset.ownerUid;
+          if (card.dataset.normalMini) miniClone.setAttribute('src', card.dataset.normalMini);
+          clone.appendChild(document.createTextNode('\n      '));
+          clone.appendChild(miniClone);
+          clone.appendChild(document.createTextNode('\n    '));
+        }
+      }
+
+      const name = clone.querySelector('.js-chara-name')?.textContent.trim() || '';
+      return '    <!-- キャラクター：' + name + ' -->\n    ' + clone.outerHTML;
+    });
+
+    generatedCharaOutput.value = codeList.join('\n\n');
+    charaOutputBox.hidden = false;
+    injectDirectSaveButton(charaOutputBox, (statusEl) => {
+      pushSectionToGitHub('characters.html', '<!-- CHARA_LIST_START -->', '<!-- CHARA_LIST_END -->', generatedCharaOutput.value, statusEl);
+    });
+  }
+
+  // ==============================
+  // 12. 探索者管理者パネル（後半：ログイン＆追加処理）
+  // ==============================
   if (openCharaAdminBtn && charaAdminPanel) {
     openCharaAdminBtn.addEventListener('click', () => {
       const pwModal = document.getElementById('passwordModal');
@@ -744,6 +1086,9 @@ document.addEventListener('DOMContentLoaded', () => {
           pwModal.classList.remove('is-open');
           pwModal.setAttribute('aria-hidden', 'true');
           charaAdminPanel.hidden = false;
+          document.body.classList.add('is-admin-mode');
+          document.querySelectorAll('.chara-card').forEach(attachCharaAdminControls);
+          exportAllCharasHtml();
           pwForm.removeEventListener('submit', charaAdminSubmit, true);
         } else {
           pwError.textContent = 'パスワードが違います。';
@@ -758,6 +1103,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (closeCharaAdminBtn) {
       closeCharaAdminBtn.addEventListener('click', () => {
         charaAdminPanel.hidden = true;
+        document.body.classList.remove('is-admin-mode');
+        resetCharaForm();
       });
     }
 
@@ -774,8 +1121,9 @@ document.addEventListener('DOMContentLoaded', () => {
       charaGenForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const revMode = document.getElementById('cGenReverse').value;
-        const currentCount = document.querySelectorAll('.chara-card').length;
-        const isReverse = revMode === 'reverse' || (revMode === 'auto' && currentCount % 2 === 1);
+        const allCards = Array.from(document.querySelectorAll('.chara-card'));
+        const targetIndex = editingCharaCard ? allCards.indexOf(editingCharaCard) : allCards.length;
+        const isReverse = revMode === 'reverse' || (revMode === 'auto' && targetIndex % 2 === 1);
 
         const img = escAttr(document.getElementById('cGenImg').value.trim());
         const mini = escAttr(document.getElementById('cGenMini').value.trim());
@@ -791,16 +1139,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const descLines = rawDesc.split('\n').map(l => l.trim()).filter(Boolean);
         const descHtml = descLines.length > 0
-          ? descLines.map(l => `          <p>${escText(l)}</p>`).join('\n')
+          ? descLines.map(l => '          <p>' + escText(l) + '</p>').join('\n')
           : '          <p></p>';
 
         const hasSecret = cGenHasSecret && cGenHasSecret.checked;
         const classes = ['chara-card'];
         if (isReverse) classes.push('reverse');
-        classes.push('fade-in');
+        classes.push('fade-in', 'is-visible');
         if (hasSecret) classes.push('secret-target');
 
-        let code = `    <!-- キャラクター：${name} -->\n`;
+        let code = '';
         if (hasSecret) {
           const pw = escAttr(document.getElementById('cGenPassword').value.trim() || '1234');
           const tImg = escAttr(document.getElementById('cGenTrueImg').value.trim() || img);
@@ -810,34 +1158,34 @@ document.addEventListener('DOMContentLoaded', () => {
           const tSub = escAttr(document.getElementById('cGenTrueSubname').value.trim() || subname);
           const tDesc = escAttr(document.getElementById('cGenTrueDesc').value.trim());
 
-          code += `    <section class="${classes.join(' ')}"\n`;
-          code += `      data-password="${pw}"\n`;
-          code += `      data-true-image="${tImg}"\n`;
-          if (tMini) code += `      data-true-mini="${tMini}"\n`;
-          code += `      data-true-catch="${tCatch}"\n`;
-          code += `      data-true-name="${tName}"\n`;
-          code += `      data-true-subname="${tSub}"\n`;
-          code += `      data-true-desc="${tDesc}">\n\n`;
-          code += `      <span class="secret-badge">🔒 CLICK TO UNLOCK</span>\n\n`;
+          code += '    <section class="' + classes.join(' ') + '"\n';
+          code += '      data-password="' + pw + '"\n';
+          code += '      data-true-image="' + tImg + '"\n';
+          if (tMini) code += '      data-true-mini="' + tMini + '"\n';
+          code += '      data-true-catch="' + tCatch + '"\n';
+          code += '      data-true-name="' + tName + '"\n';
+          code += '      data-true-subname="' + tSub + '"\n';
+          code += '      data-true-desc="' + tDesc + '">\n\n';
+          code += '      <span class="secret-badge">🔒 CLICK TO UNLOCK</span>\n\n';
         } else {
-          code += `    <section class="${classes.join(' ')}">\n\n`;
+          code += '    <section class="' + classes.join(' ') + '">\n\n';
         }
 
-        code += `      <div class="chara-image">\n`;
-        code += `        <img src="${img}" alt="${name}の立ち絵" class="js-chara-img">\n`;
-        code += `      </div>\n`;
-        code += `      <div class="chara-info">\n`;
-        code += `        <span class="chara-catch js-chara-catch">${catchCopy}</span>\n`;
-        code += `        <h2 class="chara-name">\n`;
-        code += `          <span class="js-chara-name">${name}</span>\n`;
-        code += `          <small class="js-chara-subname">${subname}</small>\n`;
-        code += `        </h2>\n\n`;
-        code += `        <dl class="chara-profile js-normal-profile">\n`;
-        code += `          <dt>年齢</dt><dd>${age}</dd>\n`;
-        code += `          <dt>身長</dt><dd>${height}</dd>\n`;
-        code += `          <dt>誕生日</dt><dd>${birth}</dd>\n`;
-        code += `          <dt>好きなもの</dt><dd>${like}</dd>\n`;
-        code += `        </dl>\n\n`;
+        code += '      <div class="chara-image">\n';
+        code += '        <img src="' + img + '" alt="' + name + 'の立ち絵" class="js-chara-img">\n';
+        code += '      </div>\n';
+        code += '      <div class="chara-info">\n';
+        code += '        <span class="chara-catch js-chara-catch">' + catchCopy + '</span>\n';
+        code += '        <h2 class="chara-name">\n';
+        code += '          <span class="js-chara-name">' + name + '</span>\n';
+        code += '          <small class="js-chara-subname">' + subname + '</small>\n';
+        code += '        </h2>\n\n';
+        code += '        <dl class="chara-profile js-normal-profile">\n';
+        code += '          <dt>年齢</dt><dd>' + age + '</dd>\n';
+        code += '          <dt>身長</dt><dd>' + height + '</dd>\n';
+        code += '          <dt>誕生日</dt><dd>' + birth + '</dd>\n';
+        code += '          <dt>好きなもの</dt><dd>' + like + '</dd>\n';
+        code += '        </dl>\n\n';
 
         if (hasSecret) {
           const p1L = escText(document.getElementById('cGenTrueP1Label').value.trim() || '正体');
@@ -849,29 +1197,51 @@ document.addEventListener('DOMContentLoaded', () => {
           const p4L = escText(document.getElementById('cGenTrueP4Label').value.trim() || '備考');
           const p4V = escText(document.getElementById('cGenTrueP4Val').value.trim());
 
-          code += `        <dl class="chara-profile true-profile js-true-profile" hidden>\n`;
-          code += `          <dt>${p1L}</dt><dd>${p1V}</dd>\n`;
-          code += `          <dt>${p2L}</dt><dd>${p2V}</dd>\n`;
-          code += `          <dt>${p3L}</dt><dd>${p3V}</dd>\n`;
-          code += `          <dt>${p4L}</dt><dd>${p4V}</dd>\n`;
-          code += `        </dl>\n\n`;
+          code += '        <dl class="chara-profile true-profile js-true-profile" hidden>\n';
+          code += '          <dt>' + p1L + '</dt><dd>' + p1V + '</dd>\n';
+          code += '          <dt>' + p2L + '</dt><dd>' + p2V + '</dd>\n';
+          code += '          <dt>' + p3L + '</dt><dd>' + p3V + '</dd>\n';
+          code += '          <dt>' + p4L + '</dt><dd>' + p4V + '</dd>\n';
+          code += '        </dl>\n\n';
         }
 
-        code += `        <div class="chara-desc js-chara-desc">\n${descHtml}\n        </div>\n`;
-        code += `      </div>\n`;
+        code += '        <div class="chara-desc js-chara-desc">\n' + descHtml + '\n        </div>\n';
+        code += '      </div>\n';
 
         if (mini) {
           const isShout = document.getElementById('cGenIsShout')?.checked;
-          const shoutAttr = isShout ? `\n        data-shout="true"` : '';
-          const speechAttr = speech ? `\n        data-speech="${speech}"` : '';
-          code += `\n      <img src="${mini}" alt="${name}のミニキャラ" class="mini-chara js-mini-img"${shoutAttr}${speechAttr}>\n`;
+          const shoutAttr = isShout ? '\n        data-shout="true"' : '';
+          const speechAttr = speech ? '\n        data-speech="' + speech + '"' : '';
+          code += '\n      <img src="' + mini + '" alt="' + name + 'のミニキャラ" class="mini-chara js-mini-img"' + shoutAttr + speechAttr + '>\n';
         }
 
+        code += '    </section>';
 
-        code += `    </section>`;
+        const temp = document.createElement('div');
+        temp.innerHTML = code.trim();
+        const newCard = temp.firstElementChild;
+        const newUid = 'chara-uid-' + Date.now();
+        newCard.dataset.charaUid = newUid;
+        const newMini = newCard.querySelector('.mini-chara');
+        if (newMini) newMini.dataset.ownerUid = newUid;
+        attachCharaAdminControls(newCard);
 
-        generatedCharaOutput.value = code;
-        charaOutputBox.hidden = false;
+        if (editingCharaCard) {
+          const oldUid = editingCharaCard.dataset.charaUid;
+          if (oldUid) {
+            document.querySelector('.mini-chara[data-owner-uid="' + oldUid + '"]')?.remove();
+          }
+          editingCharaCard.replaceWith(newCard);
+          resetCharaForm();
+        } else {
+          const lastCard = allCards[allCards.length - 1];
+          if (lastCard) {
+            lastCard.insertAdjacentElement('afterend', newCard);
+          }
+          resetCharaForm();
+        }
+
+        exportAllCharasHtml();
       });
     }
 
@@ -886,6 +1256,54 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
   }
+
+  // ==============================
+  // 13. 管理者ボタンの認証を確実にする上書き処理
+  // ==============================
+  ['openAdminBtn', 'openCharaAdminBtn'].forEach(btnId => {
+    const oldBtn = document.getElementById(btnId);
+    if (!oldBtn) return;
+
+    // 古いイベントをリセットするためにボタンを複製して置き換え
+    const newBtn = oldBtn.cloneNode(true);
+    oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+
+    newBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const pw = prompt('管理者パスワードを入力してください：');
+      if (pw === null) return;
+
+      const correctPw = newBtn.dataset.password || '1234';
+      if (pw.trim() !== correctPw) {
+        alert('パスワードが違います。');
+        return;
+      }
+
+      document.body.classList.add('is-admin-mode');
+
+      if (btnId === 'openAdminBtn') {
+        const panel = document.getElementById('scenarioAdminPanel');
+        if (panel) panel.hidden = false;
+        if (typeof attachScenarioAdminControls === 'function') {
+          document.querySelectorAll('.scenario-item').forEach(attachScenarioAdminControls);
+        }
+        if (typeof exportAllScenariosHtml === 'function') {
+          exportAllScenariosHtml();
+        }
+      } else {
+        const panel = document.getElementById('charaAdminPanel');
+        if (panel) panel.hidden = false;
+        if (typeof attachCharaAdminControls === 'function') {
+          document.querySelectorAll('.chara-card').forEach(attachCharaAdminControls);
+        }
+        if (typeof exportAllCharasHtml === 'function') {
+          exportAllCharasHtml();
+        }
+      }
+    });
+  });
 
 
 });
