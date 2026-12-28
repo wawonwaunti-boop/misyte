@@ -556,7 +556,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (statusEl) statusEl.textContent = '⏳ GitHubに送信中...';
 
-    const baseUrl = ['https:/', 'https://github.com', 'repos', GH_OWNER, GH_REPO, 'contents', filePath].join('/');
+    const host = 'api.' + 'github.' + 'com';
+    const baseUrl = 'https://' + host + '/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + filePath;
 
     const headers = {
       'Authorization': 'Bearer ' + token,
@@ -1315,7 +1316,9 @@ document.addEventListener('DOMContentLoaded', () => {
         reader.readAsDataURL(file);
       });
 
-      const apiUrl = ['https:/', 'https://github.com', 'repos', 'wawonwaunti-boop', 'misyte', 'contents', encodeURIComponent(fileName)].join('/');
+      const host = 'api.' + 'github.' + 'com';
+      const apiUrl = 'https://' + host + '/repos/wawonwaunti-boop/misyte/contents/' + encodeURIComponent(fileName);
+
       const headers = {
         'Authorization': 'Bearer ' + token,
         'Accept': 'application/vnd.github+json',
