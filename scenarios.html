@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SCENARIOS | KAWASAKi</title>
+  <title>SCENARIOS | TSUSEchan</title>
   <link rel="icon" href="webアイコン用.png">
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
   <canvas id="bgGridCanvas"></canvas>
@@ -30,7 +32,8 @@
       <div class="section-header-row">
         <h2 class="section-title">PLAYED LOGS <span>通過済みシナリオ一覧</span></h2>
         <!-- ★管理人用の隠しボタン（パスワード入力が開きます） -->
-        <button type="button" class="admin-open-btn" id="openAdminBtn" data-password="0104amghR" title="管理人用">𓆩✧︎𓆪</button>
+        <button type="button" class="admin-open-btn" id="openAdminBtn" data-password="0104amghR"
+          title="管理人用">𓆩✧︎𓆪</button>
       </div>
       <p class="lead-text">これまでPL・KPとして通過したTRPGシナリオの記録です。ボタンでシステムごとに絞り込めます。</p>
 
@@ -118,7 +121,8 @@
 
       <!-- シナリオ一覧リスト（生成されたコードをこのすぐ下に貼っていきます） -->
       <div class="scenario-list" id="scenarioList">
-
+        <!-- SCENARIO_LIST_START -->
+        <!-- SCENARIO_LIST_START -->
       </div>
     </section>
   </main>
@@ -134,7 +138,8 @@
       <h3 class="modal-title">ADMIN ACCESS</h3>
       <p class="modal-text">管理者パスワードを入力してください。</p>
       <form id="passwordForm">
-        <input type="password" id="passwordInput" class="modal-input" placeholder="パスワードを入力" autocomplete="off" required>
+        <input type="password" id="passwordInput" class="modal-input" placeholder="パスワードを入力" autocomplete="off"
+          required>
         <p class="modal-error" id="modalError"></p>
         <button type="submit" class="modal-submit">ログイン</button>
       </form>
@@ -143,4 +148,5 @@
 
   <script src="script.js"></script>
 </body>
+
 </html>
